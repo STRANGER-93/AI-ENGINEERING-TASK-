@@ -26,7 +26,7 @@ for attempt in range(max_attempts):
             model="gemini-3.5-flash-lite",
             contents="Write a paragraph on Nepal"
         )
-
+        #Display the response from the model
         print(response.text)
         break
 
@@ -43,5 +43,3 @@ for attempt in range(max_attempts):
         time.sleep(delay)
 
 
-#Display the response from the model
-print(response.text)
