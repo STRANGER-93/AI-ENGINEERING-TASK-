@@ -119,4 +119,52 @@ if response.function_calls:
 else:
     print("Gemini did not request a function call.")
 
+
+#tool result is the output of the function execution
 tool_result = lookup_order_status(order_id)
+
+function_response_part = types.Part.from_function_response(
+    name=function_name,
+    response={"result": tool_result}
+)
+
+
+function_response_content = types.Content(
+    role="tool",
+    parts=[function_response_part]
+)
+
+#conversation history
+conversation = [
+    types.Content(
+        role="user",
+        parts=[types.Part.from_text(text=user_question)]
+    ),
+    response.candidates[0].content,
+    function_response_content
+]
+
+#Send the result back to Gemini
+final_response = client.models.generate_content(
+    model="gemini-3.5-flash-lite",
+    contents=conversation,
+    config=types.GenerateContentConfig(
+        tools=[order_tool],
+        tool_config=types.ToolConfig(
+            function_calling_config=types.FunctionCallingConfig(
+                mode="AUTO"
+            )
+        )
+    )
+)
+
+print("\n=== GEMINI FINAL ANSWER ===")
+
+if final_response.text:
+    print(final_response.text)
+else:
+    print("No final text response returned.")
+    print(final_response.model_dump_json(
+        indent=2,
+        exclude_none=True
+    ))
