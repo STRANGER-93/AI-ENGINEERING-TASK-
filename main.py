@@ -45,6 +45,10 @@ client = genai.Client(api_key= api_key)
 #         print(f"Server busy. Retrying in {delay} seconds...")
 #         time.sleep(delay)
 
+
+# PHASE 3: Define the function declaration
+# This tells Gemini about our Python function.
+# It does not execute the function.
 order_lookup_declaration = types.FunctionDeclaration(
     name="lookup_order_status",
     description="Look up the status and customer information of an order using its order ID.",
@@ -59,16 +63,17 @@ order_lookup_declaration = types.FunctionDeclaration(
         "required": ["order_id"]
     }
 )
-
+# Wrap the function declaration inside a tool object
 order_tool = types.Tool(
     function_declarations=[order_lookup_declaration]
 )
-
+# Print the tool declaration to inspect its structure
 print(order_tool.model_dump_json(
     indent=2,
     exclude_none=True
 ))
 
+#Send the user question and tool declaration to Gemini
 
 user_question = "What is the status of order A123 and who is the customer?"
 
@@ -84,7 +89,7 @@ response = client.models.generate_content(
         )
     )
 )
-
+# Print the raw response to inspect Gemini's function call
 print("=== RAW RESPONSE ===")
 print(response.model_dump_json(indent=2, exclude_none=True))
 
@@ -92,10 +97,12 @@ print("\n=== FUNCTION CALL DETAILS ===")
 
 
 if response.function_calls:
+    
+     # For now, handle the first function call only
     for function_call in response.function_calls:
 
         function_name = function_call.name
-        function_args = function_call.args
+        function_args = function_call.args or {}
 
         print("Requested function:", function_name)
         print("Requested arguments:", function_args)
@@ -107,64 +114,72 @@ if response.function_calls:
             if not isinstance(order_id, str) or not order_id.strip():
                 print("Invalid or missing order_id argument.")
                 continue
-
+            
+            #tool result is the output of the function execution
             tool_result = lookup_order_status(order_id)
 
             print("Tool execution result:", tool_result)
+            
+            function_response_part = types.Part.from_function_response(
+            name=function_name,
+            response={"result": tool_result}
+            )
+
+
+            function_response_content = types.Content(
+                role="user",
+                parts=[function_response_part]
+            )
+
+            #conversation history
+            conversation = [
+                types.Content(
+                    role="user",
+                    parts=[types.Part.from_text(text=user_question)]
+                ),
+                response.candidates[0].content,
+                function_response_content
+            ]
+
+            #Send the result back to Gemini
+            final_response = client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=conversation,
+                config=types.GenerateContentConfig(
+                    tools=[order_tool],
+                    tool_config=types.ToolConfig(
+                        function_calling_config=types.FunctionCallingConfig(
+                            mode="AUTO"
+                        )
+                    )
+                )
+            )
+
+        print("\n=== GEMINI FINAL ANSWER ===")
+
+        if final_response.function_calls:
+            print("Gemini requested another function call.")
+            print(final_response.function_calls)
+
+        elif final_response.text:
+            print(final_response.text)
 
         else:
-            print("Unknown function requested:", function_name)
+            print("No final text response returned.")
+            print(final_response.model_dump_json(
+                indent=2,
+                exclude_none=True
+            ))
 
 
 else:
     print("Gemini did not request a function call.")
 
-
-#tool result is the output of the function execution
-tool_result = lookup_order_status(order_id)
-
-function_response_part = types.Part.from_function_response(
-    name=function_name,
-    response={"result": tool_result}
-)
+    # If Gemini returned text instead, display that response
+    if response.text:
+        print(response.text)
 
 
-function_response_content = types.Content(
-    role="tool",
-    parts=[function_response_part]
-)
 
-#conversation history
-conversation = [
-    types.Content(
-        role="user",
-        parts=[types.Part.from_text(text=user_question)]
-    ),
-    response.candidates[0].content,
-    function_response_content
-]
 
-#Send the result back to Gemini
-final_response = client.models.generate_content(
-    model="gemini-3.5-flash-lite",
-    contents=conversation,
-    config=types.GenerateContentConfig(
-        tools=[order_tool],
-        tool_config=types.ToolConfig(
-            function_calling_config=types.FunctionCallingConfig(
-                mode="AUTO"
-            )
-        )
-    )
-)
 
-print("\n=== GEMINI FINAL ANSWER ===")
-
-if final_response.text:
-    print(final_response.text)
-else:
-    print("No final text response returned.")
-    print(final_response.model_dump_json(
-        indent=2,
-        exclude_none=True
-    ))
