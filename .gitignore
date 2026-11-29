@@ -1,9 +1,15 @@
-# Virtual environment
-.venv/
-
-# Environment variables
+# Environment variables and API credentials
 .env
+.env.*
 
-# Python cache
+# Python virtual environment
+.venv/
+venv/
+
+# Python generated files
 __pycache__/
-*.py[cod]
+*.pyc
+
+# Editor and operating system files
+.vscode/
+.DS_Store

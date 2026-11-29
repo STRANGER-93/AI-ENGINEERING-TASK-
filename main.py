@@ -6,6 +6,7 @@ import time
 from google.genai import errors
 from tools import lookup_order_status #connecting the function from tools.py
 
+DEBUG = True 
 #load variables from .env file
 load_dotenv()
 
@@ -120,8 +121,9 @@ response = generate_with_retry(
     )
 )
 # Print the raw response to inspect Gemini's function call
-print("=== RAW RESPONSE ===")
-print(response.model_dump_json(indent=2, exclude_none=True))
+if DEBUG:
+    print("=== RAW RESPONSE ===")
+    print(response.model_dump_json(indent=2, exclude_none=True))
 
 print("\n=== FUNCTION CALL DETAILS ===")
 
