@@ -5,6 +5,8 @@ from google.genai import types
 import time
 from google.genai.errors import ServerError
 
+from tools import lookup_order_status #connecting the function from tools.py
+
 #load variables from .env file
 load_dotenv()
 
@@ -77,7 +79,7 @@ response = client.models.generate_content(
         tools=[order_tool],
         tool_config=types.ToolConfig(
             function_calling_config=types.FunctionCallingConfig(
-                mode="AUTO"
+                mode="ANY"
             )
         )
     )
@@ -88,9 +90,33 @@ print(response.model_dump_json(indent=2, exclude_none=True))
 
 print("\n=== FUNCTION CALL DETAILS ===")
 
+
 if response.function_calls:
     for function_call in response.function_calls:
-        print("Function:", function_call.name)
-        print("Arguments:", function_call.args)
+
+        function_name = function_call.name
+        function_args = function_call.args
+
+        print("Requested function:", function_name)
+        print("Requested arguments:", function_args)
+        
+        if function_name == "lookup_order_status":
+
+            order_id = function_args.get("order_id")
+
+            if not isinstance(order_id, str) or not order_id.strip():
+                print("Invalid or missing order_id argument.")
+                continue
+
+            tool_result = lookup_order_status(order_id)
+
+            print("Tool execution result:", tool_result)
+
+        else:
+            print("Unknown function requested:", function_name)
+
+
 else:
-    print("Gemini's answer:", response.text)
+    print("Gemini did not request a function call.")
+
+tool_result = lookup_order_status(order_id)
