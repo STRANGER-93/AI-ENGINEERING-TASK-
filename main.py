@@ -75,7 +75,7 @@ print(order_tool.model_dump_json(
 
 #Send the user question and tool declaration to Gemini
 
-user_question = "What is the status of order A123 and who is the customer?"
+user_question = "What is the capital of nepal? Also, can you check the status of order A123 and A999?"
 
 response = client.models.generate_content(
     model="gemini-3.5-flash-lite",
@@ -84,7 +84,7 @@ response = client.models.generate_content(
         tools=[order_tool],
         tool_config=types.ToolConfig(
             function_calling_config=types.FunctionCallingConfig(
-                mode="ANY"
+                mode="AUTO"
             )
         )
     )
@@ -98,7 +98,9 @@ print("\n=== FUNCTION CALL DETAILS ===")
 
 if response.function_calls:
     
-     # For now, handle the first function call only
+    function_response_parts = []
+    
+     # Handle all function calls returned by Gemini
     for function_call in response.function_calls:
 
         function_name = function_call.name
@@ -125,51 +127,52 @@ if response.function_calls:
             response={"result": tool_result}
             )
 
+            function_response_parts.append(function_response_part)
 
-            function_response_content = types.Content(
+
+    
+    if function_response_parts:
+
+        # Combine all function results into one message
+        function_response_content = types.Content(
+            role="user",
+            parts=function_response_parts
+        )
+
+        # Preserve the original question and model response
+        conversation = [
+            types.Content(
                 role="user",
-                parts=[function_response_part]
-            )
+                parts=[types.Part.from_text(text=user_question)]
+            ),
+            response.candidates[0].content,
+            function_response_content
+        ]
 
-            #conversation history
-            conversation = [
-                types.Content(
-                    role="user",
-                    parts=[types.Part.from_text(text=user_question)]
-                ),
-                response.candidates[0].content,
-                function_response_content
-            ]
-
-            #Send the result back to Gemini
-            final_response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
-                contents=conversation,
-                config=types.GenerateContentConfig(
-                    tools=[order_tool],
-                    tool_config=types.ToolConfig(
-                        function_calling_config=types.FunctionCallingConfig(
-                            mode="AUTO"
-                        )
+        # Send all tool results back in one API request
+        final_response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=conversation,
+            config=types.GenerateContentConfig(
+                tools=[order_tool],
+                tool_config=types.ToolConfig(
+                    function_calling_config=types.FunctionCallingConfig(
+                        mode="AUTO"
                     )
                 )
             )
+        )
 
         print("\n=== GEMINI FINAL ANSWER ===")
 
         if final_response.function_calls:
-            print("Gemini requested another function call.")
+            print("Gemini requested another tool call.")
             print(final_response.function_calls)
-
         elif final_response.text:
             print(final_response.text)
-
         else:
             print("No final text response returned.")
-            print(final_response.model_dump_json(
-                indent=2,
-                exclude_none=True
-            ))
+
 
 
 else:
