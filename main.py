@@ -3,8 +3,7 @@ from dotenv import load_dotenv
 from google import genai 
 from google.genai import types
 import time
-from google.genai.errors import ServerError
-
+from google.genai import errors
 from tools import lookup_order_status #connecting the function from tools.py
 
 #load variables from .env file
@@ -18,6 +17,37 @@ if not api_key:
 
 #Create an autheticated Gemini client using the API key
 client = genai.Client(api_key= api_key)
+
+
+
+# Send a Gemini API request with basic error handling
+def generate_with_retry(**kwargs):
+
+    max_attempts = 2
+
+    for attempt in range(max_attempts):
+
+        try:
+            return client.models.generate_content(**kwargs)
+
+        except errors.APIError as error:
+
+            # Retry only temporary server-unavailable errors
+            if error.code == 503 and attempt < max_attempts - 1:
+
+                delay = 2 ** (attempt + 1)
+
+                print(f"Gemini unavailable. Retrying in {delay} seconds...")
+                time.sleep(delay)
+
+            else:
+                print(f"Gemini API error ({error.code}): {error.message}")
+                raise
+
+        except (OSError, TimeoutError) as error:
+            print(f"Network-related error: {error}")
+            raise
+
 
 #Send our first request to GEMINI API to get a response from the model
 
@@ -77,7 +107,7 @@ print(order_tool.model_dump_json(
 
 user_question = "What is the capital of nepal? Also, can you check the status of order A123 and A999?"
 
-response = client.models.generate_content(
+response = generate_with_retry(
     model="gemini-3.5-flash-lite",
     contents=user_question,
     config=types.GenerateContentConfig(
@@ -109,25 +139,40 @@ if response.function_calls:
         print("Requested function:", function_name)
         print("Requested arguments:", function_args)
         
+        
+        # Validate the requested function before executing it
         if function_name == "lookup_order_status":
 
             order_id = function_args.get("order_id")
 
+            # Check whether order_id is a valid non-empty string
             if not isinstance(order_id, str) or not order_id.strip():
-                print("Invalid or missing order_id argument.")
-                continue
-            
-            #tool result is the output of the function execution
-            tool_result = lookup_order_status(order_id)
 
-            print("Tool execution result:", tool_result)
-            
-            function_response_part = types.Part.from_function_response(
+                tool_result = {
+                    "error": "Invalid or missing order_id argument."
+                }
+
+            else:
+                # Execute the actual Python function
+                tool_result = lookup_order_status(order_id)
+
+        else:
+            # Reject functions that our application does not support
+            tool_result = {
+                "error": f"Unknown function: {function_name}"
+            }
+
+        print("Tool execution result:", tool_result)
+
+        # Create a response for every requested function call,
+        # including invalid arguments and unsupported functions.
+        function_response_part = types.Part.from_function_response(
             name=function_name,
             response={"result": tool_result}
-            )
+        )
 
-            function_response_parts.append(function_response_part)
+        function_response_parts.append(function_response_part)
+
 
 
     
@@ -150,7 +195,7 @@ if response.function_calls:
         ]
 
         # Send all tool results back in one API request
-        final_response = client.models.generate_content(
+        final_response = generate_with_retry(
             model="gemini-3.5-flash-lite",
             contents=conversation,
             config=types.GenerateContentConfig(
