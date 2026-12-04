@@ -3,7 +3,7 @@ import unittest
 from tools import lookup_order_status
 import types
 
-
+print("\n========== RUNNING TESTS ========\n")
 class TestOrderLookup(unittest.TestCase):
 
     # Test whether a known order returns correct information

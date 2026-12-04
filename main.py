@@ -125,7 +125,9 @@ if DEBUG:
     print("=== RAW RESPONSE ===")
     print(response.model_dump_json(indent=2, exclude_none=True))
 
-print("\n=== FUNCTION CALL DETAILS ===")
+print(f"\n===USER'S QUESTION:===\n")
+print(user_question)
+print("\n=== FUNCTION CALL DETAILS ===\n")
 
 
 if response.function_calls:
@@ -210,7 +212,7 @@ if response.function_calls:
             )
         )
 
-        print("\n=== GEMINI FINAL ANSWER ===")
+        print("\n=== GEMINI FINAL ANSWER ===\n")
 
         if final_response.function_calls:
             print("Gemini requested another tool call.")
@@ -227,7 +229,8 @@ else:
 
     # If Gemini returned text instead, display that response
     if response.text:
-        print(response.text)
+        formatted_answer = final_response.text.replace("**", "")
+        print(formatted_answer)
 
 
 
