@@ -1,0 +1,86 @@
+[
+    {
+        "ticket_id": "T001",
+        "subject": "Damaged product refund",
+        "body": "My order arrived damaged. I would like to request a refund.",
+        "customer_email": "shiva@example.com",
+        "order_id": "A125"
+    },
+    {
+        "ticket_id": "T002",
+        "subject": "Delayed delivery",
+        "body": "My package has not arrived yet. Can you check its shipping status?",
+        "customer_email": "ram@example.com",
+        "order_id": "A123"
+    },
+    {
+        "ticket_id": "T003",
+        "subject": "Charged twice",
+        "body": "My credit card was charged twice for the same purchase.",
+        "customer_email": "sumina@example.com",
+        "order_id": "A124"
+    },
+    {
+        "ticket_id": "T004",
+        "subject": "Application crashes",
+        "body": "The mobile application crashes every time I open my profile.",
+        "customer_email": "sarah@example.com",
+        "order_id": null
+    },
+    {
+        "ticket_id": "T005",
+        "subject": "Product information",
+        "body": "Do you offer your products in different colors and sizes?",
+        "customer_email": "john@example.com",
+        "order_id": null
+    },
+    {
+        "ticket_id": "T006",
+        "subject": "Refund request",
+        "body": "I want a refund for my recent purchase, but I cannot find my order ID.",
+        "customer_email": "priya@example.com",
+        "order_id": null
+    },
+    {
+        "ticket_id": "T007",
+        "subject": "Order tracking",
+        "body": "Can you provide an update on the current status of my order?",
+        "customer_email": "sarita@example.com",
+        "order_id": "A127"
+    },
+    {
+        "ticket_id": "T008",
+        "subject": "Checkout error",
+        "body": "The checkout page freezes whenever I click the place order button.",
+        "customer_email": "emma@example.com",
+        "order_id": null
+    },
+    {
+        "ticket_id": "T009",
+        "subject": "Refund for cancelled order",
+        "body": "My order was cancelled, but I have not received my money back. Am I eligible for a refund?",
+        "customer_email": "ganesh@example.com",
+        "order_id": "A126"
+    },
+    {
+        "ticket_id": "T010",
+        "subject": "Unknown order status",
+        "body": "I cannot track my package. Please check whether my order has been shipped.",
+        "customer_email": "olivia@example.com",
+        "order_id": "A999"
+    },
+    {
+        "ticket_id": "T011",
+        "subject": "Late delivery and refund",
+        "body": "My shipment is taking too long. I no longer want the product and would like a refund.",
+        "customer_email": "saksham@example.com",
+        "order_id": "A123"
+    },
+    {
+        "ticket_id": "T012",
+        "subject": "Business hours",
+        "body": "What are your customer support operating hours during weekends?",
+        "customer_email": "sophia@example.com",
+        "order_id": null
+    }
+]
