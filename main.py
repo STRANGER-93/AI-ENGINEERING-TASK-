@@ -624,12 +624,7 @@ def main():
 
     tickets = load_tickets()
 
-    selected_ids = {
-        "T001",
-        "T002",
-        "T004",
-        "T006"
-    }
+    
 
     logger.info("AI SUPPORT TRIAGE AGENT")
     logger.info("Model: %s", MODEL_NAME)
@@ -638,9 +633,6 @@ def main():
     results = []
 
     for ticket in tickets:
-
-        if ticket["ticket_id"] not in selected_ids:
-            continue
 
         try:
 
@@ -666,12 +658,10 @@ def main():
     )
 
     logger.info(
-        "Completed tickets: %s/%s attempted",
-        completed,
-        len(selected_ids.intersection(
-            ticket["ticket_id"] for ticket in tickets
-        ))
-    )
+    "Completed tickets: %s/%s attempted",
+    completed,
+    len(tickets)
+)
 
     logger.info("AGENT EXECUTION COMPLETED")
 
