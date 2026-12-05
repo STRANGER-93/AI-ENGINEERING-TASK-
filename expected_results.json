@@ -1,0 +1,85 @@
+
+{
+    "T001": {
+        "category": "billing",
+        "tools": [
+            "classify_ticket_category",
+            "lookup_order_status",
+            "check_refund_eligibility"
+        ]
+    },
+    "T002": {
+        "category": "shipping",
+        "tools": [
+            "classify_ticket_category",
+            "lookup_order_status"
+        ]
+    },
+    "T003": {
+        "category": "billing",
+        "tools": [
+            "classify_ticket_category",
+            "lookup_order_status"
+        ]
+    },
+    "T004": {
+        "category": "bug",
+        "tools": [
+            "classify_ticket_category"
+        ]
+    },
+    "T005": {
+        "category": "other",
+        "tools": [
+            "classify_ticket_category"
+        ]
+    },
+    "T006": {
+        "category": "billing",
+        "tools": [
+            "classify_ticket_category"
+        ]
+    },
+    "T007": {
+        "category": "shipping",
+        "tools": [
+            "classify_ticket_category",
+            "lookup_order_status"
+        ]
+    },
+    "T008": {
+        "category": "bug",
+        "tools": [
+            "classify_ticket_category"
+        ]
+    },
+    "T009": {
+        "category": "billing",
+        "tools": [
+            "classify_ticket_category",
+            "lookup_order_status",
+            "check_refund_eligibility"
+        ]
+    },
+    "T010": {
+        "category": "shipping",
+        "tools": [
+            "classify_ticket_category",
+            "lookup_order_status"
+        ]
+    },
+    "T011": {
+        "category": "billing",
+        "tools": [
+            "classify_ticket_category",
+            "lookup_order_status",
+            "check_refund_eligibility"
+        ]
+    },
+    "T012": {
+        "category": "other",
+        "tools": [
+            "classify_ticket_category"
+        ]
+    }
+}

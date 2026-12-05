@@ -1,0 +1,657 @@
+{
+    "version": "baseline_v1",
+    "model": "gemini-3.5-flash-lite",
+    "evaluated_at": "2026-12-05T15:10:05.748319+00:00",
+    "system_prompt_sha256": "2a033bb40049b12c676fad6385dafd2557d580f2dcdec77f93b70e1a9046d178",
+    "metrics": {
+        "total_tickets": 12,
+        "completed_tickets": 8,
+        "failed_tickets": 4,
+        "completion_rate": 66.67,
+        "correct_categories": 8,
+        "classification_accuracy": 66.67,
+        "correct_tool_selections": 8,
+        "tool_selection_accuracy": 66.67,
+        "passed_tickets": 8,
+        "overall_pass_rate": 66.67,
+        "total_model_requests": 22,
+        "total_tool_requests": 14,
+        "total_tool_executions": 14,
+        "total_duplicate_calls": 0,
+        "total_tool_errors": 0,
+        "average_tool_rounds": 0.83
+    },
+    "evaluations": [
+        {
+            "ticket_id": "T001",
+            "subject": "Damaged product refund",
+            "body": "My order arrived damaged. I would like to request a refund.",
+            "order_id": "A125",
+            "status": "completed",
+            "expected_category": "billing",
+            "predicted_category": "billing",
+            "category_correct": true,
+            "expected_tools": [
+                "check_refund_eligibility",
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "requested_tools": [
+                "check_refund_eligibility",
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "successful_tools": [
+                "check_refund_eligibility",
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 3,
+            "tool_executions": 3,
+            "reply": "Hello Shiva, I am sorry to hear that your order A125 arrived damaged. According to our system, your order is eligible for a refund within our 30-day window. Please reply to this message with photos of the damaged product so we can assist you further.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Damaged product refund My order arrived damaged. I would like to request a refund."
+                    },
+                    "validated_arguments": {
+                        "text": "Damaged product refund\nMy order arrived damaged. I would like to request a refund."
+                    },
+                    "result": {
+                        "result": "billing"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 1,
+                    "tool": "lookup_order_status",
+                    "arguments": {
+                        "order_id": "A125"
+                    },
+                    "validated_arguments": {
+                        "order_id": "A125"
+                    },
+                    "result": {
+                        "order_id": "A125",
+                        "status": "Delivered",
+                        "customer": "Shiva"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 1,
+                    "tool": "check_refund_eligibility",
+                    "arguments": {
+                        "order_id": "A125"
+                    },
+                    "validated_arguments": {
+                        "order_id": "A125"
+                    },
+                    "result": {
+                        "order_id": "A125",
+                        "eligible": true,
+                        "reason": "Order is within the 30-day refund window."
+                    },
+                    "status": "success"
+                }
+            ]
+        },
+        {
+            "ticket_id": "T002",
+            "subject": "Delayed delivery",
+            "body": "My package has not arrived yet. Can you check its shipping status?",
+            "order_id": "A123",
+            "status": "completed",
+            "expected_category": "shipping",
+            "predicted_category": "shipping",
+            "category_correct": true,
+            "expected_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "requested_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "successful_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 2,
+            "model_requests": 3,
+            "tool_requests": 2,
+            "tool_executions": 2,
+            "reply": "Hello! I understand your concern about your delayed delivery for order A123. According to our system, your package has already been shipped and is currently on its way to you. Please allow a little extra time for delivery, and feel free to reach out if it does not arrive soon.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Delayed delivery My package has not arrived yet. Can you check its shipping status?"
+                    },
+                    "validated_arguments": {
+                        "text": "Delayed delivery\nMy package has not arrived yet. Can you check its shipping status?"
+                    },
+                    "result": {
+                        "result": "shipping"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 2,
+                    "tool": "lookup_order_status",
+                    "arguments": {
+                        "order_id": "A123"
+                    },
+                    "validated_arguments": {
+                        "order_id": "A123"
+                    },
+                    "result": {
+                        "order_id": "A123",
+                        "status": "Shipped",
+                        "customer": "Saksham"
+                    },
+                    "status": "success"
+                }
+            ]
+        },
+        {
+            "ticket_id": "T003",
+            "subject": "Charged twice",
+            "body": "My credit card was charged twice for the same purchase.",
+            "order_id": "A124",
+            "status": "completed",
+            "expected_category": "billing",
+            "predicted_category": "billing",
+            "category_correct": true,
+            "expected_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "requested_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "successful_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 2,
+            "tool_executions": 2,
+            "reply": "Hello Sumina, I understand your concern about being charged twice for order A124. I have checked your order status, which is currently processing, and I am looking into this billing issue for you. Please allow us a moment to investigate the duplicate charge, and we will follow up with you shortly.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Charged twice My credit card was charged twice for the same purchase."
+                    },
+                    "validated_arguments": {
+                        "text": "Charged twice\nMy credit card was charged twice for the same purchase."
+                    },
+                    "result": {
+                        "result": "billing"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 1,
+                    "tool": "lookup_order_status",
+                    "arguments": {
+                        "order_id": "A124"
+                    },
+                    "validated_arguments": {
+                        "order_id": "A124"
+                    },
+                    "result": {
+                        "order_id": "A124",
+                        "status": "Processing",
+                        "customer": "Sumina"
+                    },
+                    "status": "success"
+                }
+            ]
+        },
+        {
+            "ticket_id": "T004",
+            "subject": "Application crashes",
+            "body": "The mobile application crashes every time I open my profile.",
+            "order_id": null,
+            "status": "completed",
+            "expected_category": "bug",
+            "predicted_category": "bug",
+            "category_correct": true,
+            "expected_tools": [
+                "classify_ticket_category"
+            ],
+            "requested_tools": [
+                "classify_ticket_category"
+            ],
+            "successful_tools": [
+                "classify_ticket_category"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 1,
+            "tool_executions": 1,
+            "reply": "Hello Sarah, thank you for bringing this to our attention. We are sorry to hear that the mobile application is crashing when you open your profile. Our technical team is investigating this issue to get it resolved as quickly as possible.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Application crashes The mobile application crashes every time I open my profile."
+                    },
+                    "validated_arguments": {
+                        "text": "Application crashes\nThe mobile application crashes every time I open my profile."
+                    },
+                    "result": {
+                        "result": "bug"
+                    },
+                    "status": "success"
+                }
+            ]
+        },
+        {
+            "ticket_id": "T005",
+            "subject": "Product information",
+            "body": "Do you offer your products in different colors and sizes?",
+            "order_id": null,
+            "status": "completed",
+            "expected_category": "other",
+            "predicted_category": "other",
+            "category_correct": true,
+            "expected_tools": [
+                "classify_ticket_category"
+            ],
+            "requested_tools": [
+                "classify_ticket_category"
+            ],
+            "successful_tools": [
+                "classify_ticket_category"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 1,
+            "tool_executions": 1,
+            "reply": "Hello! Thank you for reaching out to us. Yes, many of our products are available in a variety of colors and sizes. Please check the specific product page on our website for all available options, or let us know which item you are interested in so we can provide more details.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Product information Do you offer your products in different colors and sizes?"
+                    },
+                    "validated_arguments": {
+                        "text": "Product information\nDo you offer your products in different colors and sizes?"
+                    },
+                    "result": {
+                        "result": "other"
+                    },
+                    "status": "success"
+                }
+            ]
+        },
+        {
+            "ticket_id": "T006",
+            "subject": "Refund request",
+            "body": "I want a refund for my recent purchase, but I cannot find my order ID.",
+            "order_id": null,
+            "status": "completed",
+            "expected_category": "billing",
+            "predicted_category": "billing",
+            "category_correct": true,
+            "expected_tools": [
+                "classify_ticket_category"
+            ],
+            "requested_tools": [
+                "classify_ticket_category"
+            ],
+            "successful_tools": [
+                "classify_ticket_category"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 1,
+            "tool_executions": 1,
+            "reply": "Hello Priya, we would be happy to help you with your refund request once we locate your purchase. Could you please check your email confirmation or receipt for your order ID and provide it to us so we can review your request? Once you share the order ID, we can proceed with checking your refund eligibility.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Refund request I want a refund for my recent purchase, but I cannot find my order ID."
+                    },
+                    "validated_arguments": {
+                        "text": "Refund request\nI want a refund for my recent purchase, but I cannot find my order ID."
+                    },
+                    "result": {
+                        "result": "billing"
+                    },
+                    "status": "success"
+                }
+            ]
+        },
+        {
+            "ticket_id": "T007",
+            "subject": "Order tracking",
+            "body": "Can you provide an update on the current status of my order?",
+            "order_id": "A127",
+            "status": "completed",
+            "expected_category": "shipping",
+            "predicted_category": "shipping",
+            "category_correct": true,
+            "expected_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "requested_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "successful_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 2,
+            "tool_executions": 2,
+            "reply": "Hello Sarita, thank you for reaching out about your order status. According to our system, your order A127 is currently pending. We will notify you with updates as soon as your shipment progresses.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Order tracking Can you provide an update on the current status of my order?"
+                    },
+                    "validated_arguments": {
+                        "text": "Order tracking\nCan you provide an update on the current status of my order?"
+                    },
+                    "result": {
+                        "result": "shipping"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 1,
+                    "tool": "lookup_order_status",
+                    "arguments": {
+                        "order_id": "A127"
+                    },
+                    "validated_arguments": {
+                        "order_id": "A127"
+                    },
+                    "result": {
+                        "order_id": "A127",
+                        "status": "Pending",
+                        "customer": "Sarita"
+                    },
+                    "status": "success"
+                }
+            ]
+        },
+        {
+            "ticket_id": "T008",
+            "subject": "Checkout error",
+            "body": "The checkout page freezes whenever I click the place order button.",
+            "order_id": null,
+            "status": "completed",
+            "expected_category": "bug",
+            "predicted_category": "bug",
+            "category_correct": true,
+            "expected_tools": [
+                "classify_ticket_category"
+            ],
+            "requested_tools": [
+                "classify_ticket_category"
+            ],
+            "successful_tools": [
+                "classify_ticket_category"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 1,
+            "tool_executions": 1,
+            "reply": "Hello Emma, thank you for reaching out to us regarding the freezing issue on the checkout page. We understand how frustrating this technical barrier can be when trying to place your order. Could you please let us know which browser or device you are using, or try clearing your cache while we look into this bug?",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Checkout error The checkout page freezes whenever I click the place order button."
+                    },
+                    "validated_arguments": {
+                        "text": "Checkout error\nThe checkout page freezes whenever I click the place order button."
+                    },
+                    "result": {
+                        "result": "bug"
+                    },
+                    "status": "success"
+                }
+            ]
+        },
+        {
+            "ticket_id": "T009",
+            "subject": "Refund for cancelled order",
+            "body": "My order was cancelled, but I have not received my money back. Am I eligible for a refund?",
+            "order_id": "A126",
+            "status": "api_error",
+            "expected_category": "billing",
+            "predicted_category": null,
+            "category_correct": false,
+            "expected_tools": [
+                "check_refund_eligibility",
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "requested_tools": [
+                "classify_ticket_category"
+            ],
+            "successful_tools": [
+                "classify_ticket_category"
+            ],
+            "missing_tools": [
+                "check_refund_eligibility",
+                "lookup_order_status"
+            ],
+            "unexpected_tools": [],
+            "tool_selection_correct": false,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": false,
+            "passed": false,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 1,
+            "tool_executions": 1,
+            "reply": null,
+            "error": "Gemini API error: 429",
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Refund for cancelled order My order was cancelled, but I have not received my money back. Am I eligible for a refund?"
+                    },
+                    "validated_arguments": {
+                        "text": "Refund for cancelled order\nMy order was cancelled, but I have not received my money back. Am I eligible for a refund?"
+                    },
+                    "result": {
+                        "result": "billing"
+                    },
+                    "status": "success"
+                }
+            ]
+        },
+        {
+            "ticket_id": "T010",
+            "subject": "Unknown order status",
+            "body": "I cannot track my package. Please check whether my order has been shipped.",
+            "order_id": "A999",
+            "status": "api_error",
+            "expected_category": "shipping",
+            "predicted_category": null,
+            "category_correct": false,
+            "expected_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "requested_tools": [],
+            "successful_tools": [],
+            "missing_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "unexpected_tools": [],
+            "tool_selection_correct": false,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": false,
+            "passed": false,
+            "tool_rounds": 0,
+            "model_requests": 1,
+            "tool_requests": 0,
+            "tool_executions": 0,
+            "reply": null,
+            "error": "Gemini API error: 429",
+            "tool_history": []
+        },
+        {
+            "ticket_id": "T011",
+            "subject": "Late delivery and refund",
+            "body": "My shipment is taking too long. I no longer want the product and would like a refund.",
+            "order_id": "A123",
+            "status": "api_error",
+            "expected_category": "billing",
+            "predicted_category": null,
+            "category_correct": false,
+            "expected_tools": [
+                "check_refund_eligibility",
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "requested_tools": [],
+            "successful_tools": [],
+            "missing_tools": [
+                "check_refund_eligibility",
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "unexpected_tools": [],
+            "tool_selection_correct": false,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": false,
+            "passed": false,
+            "tool_rounds": 0,
+            "model_requests": 1,
+            "tool_requests": 0,
+            "tool_executions": 0,
+            "reply": null,
+            "error": "Gemini API error: 429",
+            "tool_history": []
+        },
+        {
+            "ticket_id": "T012",
+            "subject": "Business hours",
+            "body": "What are your customer support operating hours during weekends?",
+            "order_id": null,
+            "status": "api_error",
+            "expected_category": "other",
+            "predicted_category": null,
+            "category_correct": false,
+            "expected_tools": [
+                "classify_ticket_category"
+            ],
+            "requested_tools": [],
+            "successful_tools": [],
+            "missing_tools": [
+                "classify_ticket_category"
+            ],
+            "unexpected_tools": [],
+            "tool_selection_correct": false,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": false,
+            "passed": false,
+            "tool_rounds": 0,
+            "model_requests": 1,
+            "tool_requests": 0,
+            "tool_executions": 0,
+            "reply": null,
+            "error": "Gemini API error: 429",
+            "tool_history": []
+        }
+    ]
+}

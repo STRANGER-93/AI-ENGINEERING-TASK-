@@ -1,0 +1,112 @@
+{
+    "version": "improved_t011",
+    "model": "gemini-3.5-flash-lite",
+    "evaluated_at": "2026-12-05T15:11:23.093833+00:00",
+    "system_prompt_sha256": "2a033bb40049b12c676fad6385dafd2557d580f2dcdec77f93b70e1a9046d178",
+    "metrics": {
+        "total_tickets": 1,
+        "completed_tickets": 1,
+        "failed_tickets": 0,
+        "completion_rate": 100.0,
+        "correct_categories": 1,
+        "classification_accuracy": 100.0,
+        "correct_tool_selections": 1,
+        "tool_selection_accuracy": 100.0,
+        "passed_tickets": 1,
+        "overall_pass_rate": 100.0,
+        "total_model_requests": 2,
+        "total_tool_requests": 3,
+        "total_tool_executions": 3,
+        "total_duplicate_calls": 0,
+        "total_tool_errors": 0,
+        "average_tool_rounds": 1.0
+    },
+    "evaluations": [
+        {
+            "ticket_id": "T011",
+            "subject": "Late delivery and refund",
+            "body": "My shipment is taking too long. I no longer want the product and would like a refund.",
+            "order_id": "A123",
+            "status": "completed",
+            "expected_category": "billing",
+            "predicted_category": "billing",
+            "category_correct": true,
+            "expected_tools": [
+                "check_refund_eligibility",
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "requested_tools": [
+                "check_refund_eligibility",
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "successful_tools": [
+                "check_refund_eligibility",
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 3,
+            "tool_executions": 3,
+            "reply": "Hello Saksham, we sincerely apologize for the delay with your order A123. According to our system, your shipment is currently in transit and unfortunately does not meet our refund eligibility criteria at this time. Please feel free to reach out to our support team if you have any additional questions once your package arrives.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Late delivery and refund My shipment is taking too long. I no longer want the product and would like a refund."
+                    },
+                    "validated_arguments": {
+                        "text": "Late delivery and refund\nMy shipment is taking too long. I no longer want the product and would like a refund."
+                    },
+                    "result": {
+                        "result": "billing"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 1,
+                    "tool": "lookup_order_status",
+                    "arguments": {
+                        "order_id": "A123"
+                    },
+                    "validated_arguments": {
+                        "order_id": "A123"
+                    },
+                    "result": {
+                        "order_id": "A123",
+                        "status": "Shipped",
+                        "customer": "Saksham"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 1,
+                    "tool": "check_refund_eligibility",
+                    "arguments": {
+                        "order_id": "A123"
+                    },
+                    "validated_arguments": {
+                        "order_id": "A123"
+                    },
+                    "result": {
+                        "order_id": "A123",
+                        "eligible": false,
+                        "reason": "The order is currently in transit."
+                    },
+                    "status": "success"
+                }
+            ]
+        }
+    ]
+}
