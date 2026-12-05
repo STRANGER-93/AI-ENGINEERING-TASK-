@@ -1,0 +1,74 @@
+{
+    "version": "retry_t012",
+    "model": "gemini-3.5-flash-lite",
+    "evaluated_at": "2026-12-05T15:28:26.315280+00:00",
+    "system_prompt_sha256": "3d823590aeb91325abd331c682d3ec2f55b3bab67a948b6f0f7d5041651eeaaf",
+    "metrics": {
+        "total_tickets": 1,
+        "completed_tickets": 1,
+        "failed_tickets": 0,
+        "completion_rate": 100.0,
+        "correct_categories": 1,
+        "classification_accuracy": 100.0,
+        "correct_tool_selections": 1,
+        "tool_selection_accuracy": 100.0,
+        "passed_tickets": 1,
+        "overall_pass_rate": 100.0,
+        "total_model_requests": 2,
+        "total_tool_requests": 1,
+        "total_tool_executions": 1,
+        "total_duplicate_calls": 0,
+        "total_tool_errors": 0,
+        "average_tool_rounds": 1.0
+    },
+    "evaluations": [
+        {
+            "ticket_id": "T012",
+            "subject": "Business hours",
+            "body": "What are your customer support operating hours during weekends?",
+            "order_id": null,
+            "status": "completed",
+            "expected_category": "other",
+            "predicted_category": "other",
+            "category_correct": true,
+            "expected_tools": [
+                "classify_ticket_category"
+            ],
+            "requested_tools": [
+                "classify_ticket_category"
+            ],
+            "successful_tools": [
+                "classify_ticket_category"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 1,
+            "tool_executions": 1,
+            "reply": "Hello Sophia, thank you for reaching out to us. We do not have our specific operating hours on hand at the moment, but please feel free to check our website or reach out again if you need further assistance with your inquiry.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Business hours What are your customer support operating hours during weekends?"
+                    },
+                    "validated_arguments": {
+                        "text": "Business hours\nWhat are your customer support operating hours during weekends?"
+                    },
+                    "result": {
+                        "result": "other"
+                    },
+                    "status": "success"
+                }
+            ]
+        }
+    ]
+}

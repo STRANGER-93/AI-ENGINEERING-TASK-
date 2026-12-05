@@ -1,150 +1,227 @@
-# Gemini API Tool Calling — Order Status Lookup
+# Multi-Tool AI Support Ticket Triage Agent
 
-A beginner-friendly Python application demonstrating **manual LLM function calling** with the Google Gen AI SDK. Gemini decides whether an order lookup is needed, the Python application executes an approved local function, and Gemini uses the result to answer the user.
+A bounded AI agent built with Python and the Google GenAI SDK that classifies customer support tickets, dynamically selects tools, retrieves simulated order information, checks refund eligibility, and drafts customer replies through iterative function calling.
 
-This project was built as **SkillMe Task 1**, without LangChain or other agent frameworks.
+**AI Engineering — Week 2 | SkillMe**
 
 ## Features
 
-- Uses Gemini through the `google-genai` Python SDK
-- Declares a `lookup_order_status(order_id: str) -> dict` tool with a JSON-compatible input schema
-- Uses `AUTO` function-calling mode to let Gemini decide when a lookup is relevant
-- Executes local Python functions after checking their names and arguments
-- Supports multiple order lookups requested in a single model response
-- Sends structured results back to Gemini for a final answer
-- Handles missing or unknown order IDs without inventing an order status
-- Includes basic handling for API failures and unit tests
-- Can print raw model responses to demonstrate the function-call step
+- Batch processing of 12 simulated customer support tickets.
+- Classification into `billing`, `shipping`, `bug`, and `other`.
+- Native Gemini function calling with three registered Python tools.
+- Parallel and sequential tool-call support with manually managed conversation history.
+- A five-tool-round safety cap per ticket.
+- Argument validation, ticket-specific order ID checks, duplicate-call caching, and required-tool validation.
+- API retry handling, console logging, and rotating file logs.
+- JSON response validation, evaluation reports, and offline unit tests with mocked model responses.
 
-## How tool calling works
+## Technology Stack
 
-```text
-User question
-     |
-     v
-main.py sends question + tool declaration to Gemini
-     |
-     v
-Gemini responds with either text or function-call requests
-     |
-     +-- No tool needed --> Print Gemini's text response
-     |
-     +-- Tool requested --> main.py validates name and arguments
-                              |
-                              v
-                       tools.py looks up fake order(s)
-                              |
-                              v
-                       main.py packages function responses
-                              |
-                              v
-                       Gemini receives prior conversation + results
-                              |
-                              v
-                       Print Gemini's final answer
+| Technology | Purpose |
+|---|---|
+| Python | Agent orchestration and business logic |
+| Google GenAI SDK | Gemini API and native function calling |
+| Gemini (`gemini-3.5-flash-lite`) | Ticket interpretation, tool selection, and reply generation |
+| JSON | Ticket dataset, structured responses, evaluation reports |
+| python-dotenv | Environment configuration |
+| unittest / unittest.mock | Offline automated testing |
+| logging | Application diagnostics |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[tickets.json] --> B[ticket_loader.py]
+    B --> C[main.py: Agent Orchestrator]
+    P[prompts.py: System instructions] --> C
+    D[tool_config.py: Tool declarations] --> C
+    C --> E[Gemini API]
+    E --> F{Function calls requested?}
+    F -->|Yes| G{Within five-round limit?}
+    G -->|Yes| H[Validate arguments and check cache]
+    H --> I[Dispatch registered tools]
+    I --> J[tools.py: Classification / Order lookup / Refund eligibility]
+    J --> K[Append structured function responses]
+    K --> C
+    G -->|No| L[Stop and report safety warning]
+    F -->|No| M[Validate required workflow and JSON]
+    M --> N[Final category and drafted reply or failure status]
+    C -.-> O[Logs and tool history]
 ```
 
-**Important:** Gemini *requests* a function call; it does not directly execute `tools.py` or access the local orders dictionary. The Python application controls execution.
+## Available Tools
 
-## Project structure
+| Tool | Input | Output |
+|---|---|---|
+| `classify_ticket_category` | `text: str` | Keyword-based category suggestion |
+| `lookup_order_status` | `order_id: str` | Simulated order details or not-found result |
+| `check_refund_eligibility` | `order_id: str` | Eligibility decision and reason |
+
+The refund tool only checks eligibility. It does not approve, issue, or process refunds. The example refund policy and order records are fictional.
+
+## End-to-End Tool-Calling Flow
+
+1. Load and validate a support ticket from `tickets.json`.
+2. Serialize the ticket into a user message and initialize a fresh conversation history.
+3. Send the history, system instructions, and three function declarations to Gemini using the native SDK.
+4. Gemini returns text or one or more structured function-call requests.
+5. Preserve the original model content, including any provider-specific metadata. Validate requested names and arguments against the registered tools and the current ticket.
+6. Dispatch permitted calls to Python functions, or reuse successful cached results for duplicate calls. Record arguments, results, status, and round number.
+7. Construct structured function-response parts with matching names and call IDs when supplied. Append all results from the current round to the conversation history.
+8. Send the updated history back to Gemini. Repeat as necessary, allowing at most five tool-execution rounds and a final model request after the fifth round.
+9. When no more calls are requested, validate the required workflow and final JSON. Return the category, drafted reply, status, and execution metadata. If the cap is reached or a handled failure occurs, return a failure status instead.
+
+Gemini selects tools; the Python application validates and executes them. No agent framework is required.
+
+### Example: Damaged Product Refund
+
+For ticket `T001`, the recorded second evaluation executed the following sequence:
 
 ```text
-AI_TOOL_CALLING/
-├── main.py            # Gemini client, tool schema, orchestration, API requests
-├── tools.py           # Fake orders and lookup_order_status function
-├── test_tools.py      # Unit tests for the lookup function
-├── requirements.txt   # Python dependencies
-├── .gitignore         # Excludes secrets and generated files
-├── .env.example       # Example configuration (no real secrets)
-└── README.md
+Model request 1 -> classify_ticket_category -> billing
+Model request 2 -> lookup_order_status(A125) -> Delivered
+Model request 3 -> check_refund_eligibility(A125) -> eligible: true
+Model request 4 -> final customer reply
 ```
 
-The actual `.env` and `.venv/` are local-only and must **not** be committed.
+This is an observed sequential workflow with three tool rounds. Other tickets, such as T009, demonstrated multiple calls in one model response.
 
-## Prerequisites
+Illustrative final output structure:
 
-- Python 3.11 or compatible version
-- A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey)
-- Internet access for Gemini API requests
+```json
+{
+  "ticket_id": "T001",
+  "category": "billing",
+  "reply": "We are sorry that your item arrived damaged. Your order qualifies for a refund under the current policy. Please contact support for the next steps."
+}
+```
 
-Model access and rate limits vary by account/project. The project was developed using `gemini-3.5-flash-lite`; change the model string in `main.py` if you need to use another supported model available to your project.
+## Getting Started
 
-## Setup (Windows PowerShell)
+### Prerequisites
+
+- Python 3.11 or a compatible version
+- Git
+- Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey)
+
+### Installation (Windows PowerShell)
 
 ```powershell
-git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git
-cd YOUR_REPO
+git clone https://github.com/STRANGER-93/AI-ENGINEERING-TASK-.git
+cd AI-ENGINEERING-TASK-
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Edit `.env` and enter your own API key:
+Set `GEMINI_API_KEY` in `.env`. Do not commit your actual credentials. If necessary, update `MODEL_NAME` in `main.py` and the demo scripts to a Gemini model available to your API account.
 
-```dotenv
-GEMINI_API_KEY=replace_with_your_key
-```
-
-Never share your API key or commit `.env` to Git.
-
-For macOS/Linux, activate the environment with `source .venv/bin/activate` instead.
-
-## Run
+### Run the agent
 
 ```powershell
 python main.py
 ```
 
-You can edit `user_question` in `main.py` to experiment with prompts such as:
-
-- `What is the status of order A123?`
-- `What is the status of order A999?`
-- `What is the capital of Nepal? Also check orders A123 and A999.`
-- `What is Python?`
-
-Example tool execution for the fake dataset:
-
-```text
-Requested function: lookup_order_status
-Requested arguments: {'order_id': 'A123'}
-Tool execution result: {'order_id': 'A123', 'status': 'Shipped', 'customer': 'Saksham'}
-```
-
-For an unknown order ID such as `A999`, the lookup returns `{'order_id': 'A999', 'status': 'not found'}`. The generated final answer may vary in wording.
-
-## Tests
-
-Run all unit tests without calling Gemini:
+### Run offline tests
 
 ```powershell
-python -m unittest discover -v
+python -m unittest test_tools test_agent -v
 ```
 
-The current suite includes tests for an existing order, an unknown order, and another existing order. The latest local run reported **3 tests passed**.
+The planned test suite contains 35 tests covering order lookup, classification, refund eligibility, parallel and sequential calls, workflow validation, duplicate caching, malformed requests, API failure, and safety-cap boundaries. The command does not require live model requests.
 
-These unit tests cover `tools.py`; the end-to-end Gemini workflow is also exercised manually. Passing these tests alone does not verify all network/API failure scenarios.
+### Verify the safety cap independently
 
-## Design notes
+```powershell
+python -m unittest test_agent.TestAgent.test_safety_cap -v
+```
 
-- The fake order database is an in-memory Python dictionary, not a real commerce system.
-- A function declaration describes its name, purpose, and expected parameters to Gemini.
-- `AUTO` mode permits a direct text answer when no tool is needed.
-- Multiple function requests are collected and their responses sent together in a follow-up API request.
-- The original model response is preserved in conversation history so Gemini can associate the function results with its requests.
-- Only locally approved functions should execute. Model-generated arguments must be validated.
-- Temporary `503` availability errors may be retried; other API failures require appropriate error handling.
+This mocked test simulates repeated function calls, checks that the sixth round is rejected, and verifies the warning. A separate boundary test checks that a final response after five rounds is accepted.
 
-## Limitations / future improvements
+### Run an evaluation
 
-- Uses a hardcoded set of fake orders; no persistent database.
-- Basic rather than comprehensive schema validation and API error handling.
-- Does not yet implement a bounded loop for additional tool-call rounds.
-- Tests cover the lookup function, not every API orchestration branch.
-- Future extensions: customer lookup, dependency-injected Gemini client, mocked integration tests, and configurable model names.
+```powershell
+python evaluate_agent.py --version my_evaluation
+```
+
+Evaluate a specific ticket:
+
+```powershell
+python evaluate_agent.py --version my_t003_run --ticket T003
+```
+
+Compare two recorded evaluations:
+
+```powershell
+python compare_evaluations.py --before baseline_v1 --after improved_v2
+```
+
+Choose new version names for new runs to preserve existing reports. Live runs require API access and may consume quota. Generated logs are stored in `logs/agent.log`.
+
+## Recorded Evaluation Results
+
+Both recorded evaluations used the same 12-ticket dataset and matching system-prompt hashes.
+
+| Metric | Baseline run | Second run |
+|---|---:|---:|
+| Completed tickets | 8/12 | 11/12 |
+| Completion rate | 66.67% | 91.67% |
+| Classification accuracy (all tickets) | 66.67% | 91.67% |
+| Tool-selection accuracy | 66.67% | 83.33% |
+| Overall automated pass rate | 66.67% | 83.33% |
+
+The second run recorded 28 logical model requests, 22 tool executions, no duplicate calls, and no tool execution errors. Tickets T009, T010, and T011 improved; T003 regressed by requesting an unnecessary refund check; T012 encountered an API rate limit (429).
+
+These are observed differences between runs, not proof that a prompt modification caused an improvement. The matching prompt hashes prevent that attribution. A targeted prompt refinement and repeat evaluation for T003 are needed to verify behavioral improvement. See [EVALUATION.md](EVALUATION.md) for the detailed results, manual reply review, and remaining limitations.
+
+Automated pass rates measure workflow and category correctness on the sample dataset; they do not establish the factual accuracy of every generated reply or production-level performance.
+
+## Project Structure
+
+```text
+.
+├── main.py                    # Multi-round agent orchestrator
+├── tools.py                   # Python tool implementations
+├── tool_config.py             # Function declarations and registry
+├── prompts.py                 # Agent system prompt
+├── agent_safety.py            # Validation, caching, logging
+├── ticket_loader.py           # Dataset loading and validation
+├── tickets.json               # 12 fictional support tickets
+├── expected_results.json      # Evaluation reference labels
+├── evaluate_agent.py          # Batch evaluation and JSON reporting
+├── compare_evaluations.py     # Before/after comparison
+├── test_tools.py              # Tool unit tests
+├── test_agent.py              # Mocked agent tests
+├── evaluations/               # Recorded evaluation reports
+├── EVALUATION.md              # Evaluation analysis
+├── requirements.txt          # Python dependencies
+├── .env.example               # Environment variable template
+├── .gitignore
+└── README.md
+```
+
+Development demonstration scripts may also be retained in the repository.
+
+## Safety and Limitations
+
+- The agent is read-only and restricted to three registered tools.
+- The five-round cap bounds tool-execution rounds, not individual calls within a round or total network duration.
+- Keyword-based classification and required-tool rules may misinterpret nuanced or negated requests.
+- Ticket order ID matching is not customer identity authentication or authorization.
+- Prompt instructions and structural checks do not guarantee factual correctness; drafts require review.
+- API availability and rate limits can interrupt live evaluation.
+- All support records are fictional. Production deployment would require authorization, privacy safeguards, redacted logs, and real data integrations.
+
+## Learning Outcomes
+
+Native LLM function calling, schema design, manual agent orchestration, conversation-state management, deterministic business logic, prompt engineering, safety guardrails, mocking, behavioral evaluation, and regression analysis.
 
 ## References
 
-- [Gemini API documentation](https://ai.google.dev/gemini-api/docs)
-- [Gemini function calling](https://ai.google.dev/gemini-api/docs/function-calling)
-- [Google Gen AI Python SDK](https://googleapis.github.io/python-genai/)
+- [Gemini Function Calling](https://ai.google.dev/gemini-api/docs/function-calling)
+- [Google GenAI Python SDK](https://github.com/googleapis/python-genai)
+
+---
+
+Developed as part of the SkillMe AI Engineering learning assignment, extending the Week 1 single-tool implementation into a bounded multi-tool support agent.

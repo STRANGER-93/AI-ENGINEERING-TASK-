@@ -1,0 +1,93 @@
+{
+    "version": "refined_t003",
+    "model": "gemini-3.5-flash-lite",
+    "evaluated_at": "2026-12-05T15:23:30.503183+00:00",
+    "system_prompt_sha256": "2a033bb40049b12c676fad6385dafd2557d580f2dcdec77f93b70e1a9046d178",
+    "metrics": {
+        "total_tickets": 1,
+        "completed_tickets": 1,
+        "failed_tickets": 0,
+        "completion_rate": 100.0,
+        "correct_categories": 1,
+        "classification_accuracy": 100.0,
+        "correct_tool_selections": 1,
+        "tool_selection_accuracy": 100.0,
+        "passed_tickets": 1,
+        "overall_pass_rate": 100.0,
+        "total_model_requests": 2,
+        "total_tool_requests": 2,
+        "total_tool_executions": 2,
+        "total_duplicate_calls": 0,
+        "total_tool_errors": 0,
+        "average_tool_rounds": 1.0
+    },
+    "evaluations": [
+        {
+            "ticket_id": "T003",
+            "subject": "Charged twice",
+            "body": "My credit card was charged twice for the same purchase.",
+            "order_id": "A124",
+            "status": "completed",
+            "expected_category": "billing",
+            "predicted_category": "billing",
+            "category_correct": true,
+            "expected_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "requested_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "successful_tools": [
+                "classify_ticket_category",
+                "lookup_order_status"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 2,
+            "tool_executions": 2,
+            "reply": "Hello Sumina, I understand your concern about being charged twice for order A124. I have checked your order status, which is currently processing, and I am looking into the payment details to resolve this billing issue. We will review the duplicate charge and follow up with you shortly with next steps.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Charged twice My credit card was charged twice for the same purchase."
+                    },
+                    "validated_arguments": {
+                        "text": "Charged twice\nMy credit card was charged twice for the same purchase."
+                    },
+                    "result": {
+                        "result": "billing"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 1,
+                    "tool": "lookup_order_status",
+                    "arguments": {
+                        "order_id": "A124"
+                    },
+                    "validated_arguments": {
+                        "order_id": "A124"
+                    },
+                    "result": {
+                        "order_id": "A124",
+                        "status": "Processing",
+                        "customer": "Sumina"
+                    },
+                    "status": "success"
+                }
+            ]
+        }
+    ]
+}
