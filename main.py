@@ -10,7 +10,14 @@ from google.genai import types, errors
 from ticket_loader import load_tickets
 from prompts import build_ticket_message
 from tool_config import AGENT_CONFIG, execute_tool
-
+from agent_safety import (
+    logger,
+    configure_logging,
+    validate_ticket_tool_call,
+    build_cache_key,
+    get_required_tools,
+    get_missing_tools
+)
 
 # ==================================================
 # 1. AGENT SETTINGS
@@ -42,6 +49,12 @@ def generate_with_retry(client, history):
 
         try:
 
+            logger.debug(
+                "API attempt %s/%s",
+                attempt,
+                MAX_API_ATTEMPTS
+            )
+
             return client.models.generate_content(
                 model=MODEL_NAME,
                 contents=history,
@@ -50,8 +63,9 @@ def generate_with_retry(client, history):
 
         except errors.APIError as error:
 
-            # Retry only temporary API failures
-            retryable_codes = {429, 500, 502, 503, 504}
+            retryable_codes = {
+                429, 500, 502, 503, 504
+            }
 
             if (
                 error.code not in retryable_codes
@@ -61,9 +75,10 @@ def generate_with_retry(client, history):
 
             delay = 2 ** (attempt - 1)
 
-            print(
-                f"[WARNING] API error {error.code}. "
-                f"Retrying in {delay} second(s)..."
+            logger.warning(
+                "API error %s. Retrying in %s second(s).",
+                error.code,
+                delay
             )
 
             time.sleep(delay)
@@ -146,18 +161,25 @@ def build_function_response(function_call, result: dict):
 # 5. MULTI-TURN AGENT LOOP
 # ==================================================
 
+
 def run_agent(
     client,
     ticket: dict,
     max_tool_rounds: int = MAX_TOOL_ROUNDS
 ) -> dict:
 
-    """Process one support ticket using multiple tool rounds."""
+    """Process one ticket with bounded and validated tool execution."""
 
-    if max_tool_rounds < 0:
-        raise ValueError("Tool-round limit cannot be negative.")
+    if (
+        type(max_tool_rounds) is not int
+        or max_tool_rounds < 0
+    ):
+        raise ValueError(
+            "Tool-round limit must be a non-negative integer."
+        )
 
-    # Create fresh conversation history for this ticket
+    ticket_id = ticket["ticket_id"]
+
     history = [
         types.Content(
             role="user",
@@ -169,175 +191,296 @@ def run_agent(
         )
     ]
 
-    # Track actual tool execution
     tool_history = []
 
-    tool_rounds = 0
+    # Independent cache for this ticket
+    tool_cache = {}
 
+    tool_rounds = 0
     model_requests = 0
 
-    print("\n" + "=" * 65)
-    print(f"PROCESSING TICKET: {ticket['ticket_id']}")
-    print("=" * 65)
+    # Count actual calls to execute_tool
+    tool_executions = 0
 
-    print(f"Subject  : {ticket['subject']}")
-    print(f"Body     : {ticket['body']}")
-    print(f"Order ID : {ticket['order_id']}")
+    logger.info("=" * 65)
+    logger.info("PROCESSING TICKET: %s", ticket_id)
+    logger.info("Subject: %s", ticket["subject"])
+    logger.info("Order ID: %s", ticket["order_id"])
 
-    # Continue until final output or a termination condition
+    logger.info(
+        "Required tools: %s",
+        ", ".join(sorted(get_required_tools(ticket)))
+    )
+
+    # Standardized result builder
+    def make_result(
+        status,
+        category=None,
+        reply=None,
+        error=None
+    ):
+
+        return {
+            "ticket_id": ticket_id,
+            "status": status,
+            "category": category,
+            "reply": reply,
+            "error": error,
+            "tool_rounds": tool_rounds,
+            "model_requests": model_requests,
+            "tool_requests": len(tool_history),
+            "tool_executions": tool_executions,
+            "tool_history": tool_history
+        }
+
     while True:
 
         model_requests += 1
 
-        print(
-            f"\n========== MODEL REQUEST "
-            f"{model_requests} =========="
+        logger.info(
+            "MODEL REQUEST %s | Ticket: %s",
+            model_requests,
+            ticket_id
         )
 
-        # Send the complete conversation history
-        response = generate_with_retry(
-            client,
-            history
-        )
+        # ==========================================
+        # 1. REQUEST MODEL RESPONSE
+        # ==========================================
 
-        # Ensure that model content is available
-        if not response.candidates:
-            raise ValueError("Gemini returned no candidates.")
+        try:
 
+            response = generate_with_retry(
+                client,
+                history
+            )
+
+        except errors.APIError as error:
+
+            logger.error(
+                "Gemini API failed | Ticket: %s | Code: %s",
+                ticket_id,
+                error.code
+            )
+
+            return make_result(
+                status="api_error",
+                error=f"Gemini API error: {error.code}"
+            )
+
+        except Exception as error:
+
+            logger.exception(
+                "Unexpected model request failure"
+            )
+
+            return make_result(
+                status="api_error",
+                error=type(error).__name__
+            )
+
+        # Validate the model response
+        if (
+            not response.candidates
+            or response.candidates[0].content is None
+            or not response.candidates[0].content.parts
+        ):
+
+            logger.error(
+                "Gemini returned no usable content."
+            )
+
+            return make_result(
+                status="invalid_model_response",
+                error="No usable model content."
+            )
+
+        # Preserve original model content and metadata
         model_content = response.candidates[0].content
 
-        if model_content is None:
-            raise ValueError("Gemini returned no content.")
-
-        # Preserve the original model content,
-        # including provider-specific metadata
         history.append(model_content)
 
-        # Extract all requested function calls
         function_calls = response.function_calls or []
 
         # ==========================================
-        # CASE 1: FINAL RESPONSE
+        # 2. HANDLE FINAL RESPONSE
         # ==========================================
 
         if not function_calls:
 
-            print("\n[INFO] Model returned a non-tool response.")
+            logger.info("Model returned a non-tool response.")
 
-            print("\n========== RAW FINAL RESPONSE ==========\n")
-
-            print(response.text)
-
-            final_result = parse_final_response(
-                response.text,
-                ticket["ticket_id"]
+            # Check required tool execution
+            missing_tools = get_missing_tools(
+                ticket,
+                tool_history
             )
 
-            # Attach execution metadata from Python
-            return {
-                **final_result,
-                "status": "completed",
-                "tool_rounds": tool_rounds,
-                "model_requests": model_requests,
-                "tool_history": tool_history
-            }
+            if missing_tools:
+
+                message = (
+                    "Required tools were not completed: "
+                    + ", ".join(sorted(missing_tools))
+                )
+
+                logger.warning(message)
+
+                return make_result(
+                    status="incomplete_workflow",
+                    error=message
+                )
+
+            # Validate final response structure
+            try:
+
+                final_result = parse_final_response(
+                    response.text,
+                    ticket_id
+                )
+
+            except (ValueError, TypeError) as error:
+
+                logger.error(
+                    "Invalid final response: %s",
+                    error
+                )
+
+                return make_result(
+                    status="invalid_final_response",
+                    error=str(error)
+                )
+
+            logger.info(
+                "Ticket %s completed successfully.",
+                ticket_id
+            )
+
+            return make_result(
+                status="completed",
+                category=final_result["category"],
+                reply=final_result["reply"]
+            )
 
         # ==========================================
-        # CASE 2: SAFETY CAP
+        # 3. ENFORCE SAFETY CAP
         # ==========================================
 
         if tool_rounds >= max_tool_rounds:
 
-            print(
-                f"\n[WARNING] Maximum tool-call rounds "
+            message = (
+                f"Maximum tool-call rounds "
                 f"({max_tool_rounds}) reached."
             )
 
-            print("[WARNING] Further tool execution stopped.")
+            logger.warning(message)
 
-            return {
-                "ticket_id": ticket["ticket_id"],
-                "status": "max_rounds_reached",
-                "category": None,
-                "reply": None,
-                "tool_rounds": tool_rounds,
-                "model_requests": model_requests,
-                "tool_history": tool_history
-            }
+            logger.warning(
+                "Further tool execution stopped."
+            )
+
+            return make_result(
+                status="max_rounds_reached",
+                error=message
+            )
 
         # ==========================================
-        # CASE 3: EXECUTE REQUESTED TOOLS
+        # 4. EXECUTE REQUESTED TOOLS
         # ==========================================
 
         tool_rounds += 1
 
-        print(
-            f"\n========== TOOL ROUND "
-            f"{tool_rounds}/{max_tool_rounds} =========="
+        logger.info(
+            "TOOL ROUND %s/%s | Requested calls: %s",
+            tool_rounds,
+            max_tool_rounds,
+            len(function_calls)
         )
 
-        print(f"Requested tools: {len(function_calls)}")
+        response_parts = []
 
-        # Collect every function response from this round
-        function_response_parts = []
-
-        for index, function_call in enumerate(
-            function_calls,
-            start=1
-        ):
+        for function_call in function_calls:
 
             tool_name = function_call.name
 
-            arguments = dict(function_call.args or {})
+            arguments = dict(
+                function_call.args or {}
+            )
 
             if not tool_name:
-                raise ValueError("Function call has no name.")
 
-            print(f"\n---------- TOOL CALL {index} ----------")
+                logger.error(
+                    "Received function call without a name."
+                )
 
-            print(f"Name: {tool_name}")
+                return make_result(
+                    status="invalid_model_response",
+                    error="Unnamed function call."
+                )
 
-            print("Arguments:")
+            logger.info(
+                "Tool requested: %s",
+                tool_name
+            )
 
-            print(
+            logger.info(
+                "Arguments: %s",
                 json.dumps(
                     arguments,
-                    indent=4,
                     ensure_ascii=False
                 )
             )
 
-            # Execute the registered Python function
+            validated_arguments = None
+
             try:
 
-                # Prevent invented or unrelated order IDs
-                if tool_name in {
-                    "lookup_order_status",
-                    "check_refund_eligibility"
-                }:
-
-                    expected_id = ticket.get("order_id")
-                    requested_id = arguments.get("order_id")
-
-                    if (
-                        not isinstance(expected_id, str)
-                        or not isinstance(requested_id, str)
-                        or requested_id.strip().upper()
-                        != expected_id.strip().upper()
-                    ):
-                        raise ValueError(
-                            "Requested order ID does not "
-                            "match the ticket's order ID."
-                        )
-
-                result = execute_tool(
-                    tool_name,
-                    arguments
+                # Validate the request
+                validated_arguments = (
+                    validate_ticket_tool_call(
+                        tool_name,
+                        arguments,
+                        ticket
+                    )
                 )
 
-                tool_status = "success"
+                cache_key = build_cache_key(
+                    tool_name,
+                    validated_arguments
+                )
 
-            except (TypeError, ValueError) as error:
+                # Detect repeated requests
+                if cache_key in tool_cache:
+
+                    result = tool_cache[cache_key]
+
+                    tool_status = "cached"
+
+                    logger.warning(
+                        "Duplicate tool call detected: %s. "
+                        "Using cached result.",
+                        tool_name
+                    )
+
+                else:
+
+                    tool_executions += 1
+
+                    result = execute_tool(
+                        tool_name,
+                        validated_arguments
+                    )
+
+                    tool_status = "success"
+
+                    # Cache only non-error results
+                    if "error" not in result:
+
+                        tool_cache[cache_key] = result
+
+                    else:
+
+                        tool_status = "error"
+
+            except (ValueError, TypeError) as error:
 
                 result = {
                     "error": str(error)
@@ -345,56 +488,71 @@ def run_agent(
 
                 tool_status = "error"
 
-            print("Result:")
+                logger.warning(
+                    "Tool request rejected: %s",
+                    error
+                )
 
-            print(
+            except Exception:
+
+                logger.exception(
+                    "Unexpected tool execution failure: %s",
+                    tool_name
+                )
+
+                result = {
+                    "error": "Internal tool execution failure."
+                }
+
+                tool_status = "error"
+
+            logger.info(
+                "Result: %s",
                 json.dumps(
                     result,
-                    indent=4,
                     ensure_ascii=False
                 )
             )
 
-            # Record what actually happened
+            # Record the actual request and its outcome
             tool_history.append({
                 "round": tool_rounds,
                 "tool": tool_name,
                 "arguments": arguments,
+                "validated_arguments": validated_arguments,
                 "result": result,
                 "status": tool_status
             })
 
-            # Convert the result into Gemini's response format
-            response_part = build_function_response(
-                function_call,
-                result
+            # Associate result with original model call
+            response_parts.append(
+                build_function_response(
+                    function_call,
+                    result
+                )
             )
 
-            function_response_parts.append(response_part)
-
         # ==========================================
-        # CASE 4: UPDATE CONVERSATION HISTORY
+        # 5. RETURN RESULTS TO GEMINI
         # ==========================================
 
         history.append(
             types.Content(
                 role="user",
-                parts=function_response_parts
+                parts=response_parts
             )
         )
 
-        print(
-            f"\n[INFO] Returning "
-            f"{len(function_response_parts)} "
-            f"tool response(s) to Gemini."
+        logger.info(
+            "Returning %s tool response(s) to Gemini.",
+            len(response_parts)
         )
 
-        print(
-            f"[INFO] Conversation history contains "
-            f"{len(history)} messages."
+        logger.debug(
+            "Conversation history contains %s messages.",
+            len(history)
         )
 
-        # The loop now repeats with the updated history
 
 
 # ==================================================
@@ -403,21 +561,22 @@ def run_agent(
 
 def display_result(result: dict) -> None:
 
-    """Display a summary of the agent's execution."""
+    """Display the final execution summary."""
 
     print("\n========== FINAL AGENT RESULT ==========\n")
 
-    print(f"Ticket ID      : {result['ticket_id']}")
-    print(f"Status         : {result['status']}")
-    print(f"Category       : {result['category']}")
-    print(f"Tool rounds    : {result['tool_rounds']}")
-    print(f"Model requests : {result['model_requests']}")
-    print(f"Total calls    : {len(result['tool_history'])}")
+    print(f"Ticket ID       : {result['ticket_id']}")
+    print(f"Status          : {result['status']}")
+    print(f"Category        : {result['category']}")
+    print(f"Tool rounds     : {result['tool_rounds']}")
+    print(f"Model requests  : {result['model_requests']}")
+    print(f"Tool requests   : {result['tool_requests']}")
+    print(f"Tool executions : {result['tool_executions']}")
 
-    print("\nTools called:")
+    print("\nTool history:")
 
     if not result["tool_history"]:
-        print("- No tools were executed.")
+        print("- No tool requests processed.")
 
     for entry in result["tool_history"]:
 
@@ -427,18 +586,18 @@ def display_result(result: dict) -> None:
             f"({entry['status']})"
         )
 
+    if result["error"]:
+
+        print(f"\nError: {result['error']}")
+
     print("\nDrafted reply:")
 
-    if result["reply"]:
-        print(result["reply"])
+    print(
+        result["reply"]
+        or "No final reply generated. Manual review required."
+    )
 
-    else:
-        print(
-            "No final reply was generated. "
-            "Manual review is required."
-        )
-
-    print("\n" + "=" * 65)
+    print("=" * 65)
 
 
 # ==================================================
@@ -447,20 +606,24 @@ def display_result(result: dict) -> None:
 
 def main():
 
+    configure_logging()
+
     load_dotenv()
 
     api_key = os.getenv("GEMINI_API_KEY")
 
     if not api_key:
-        raise ValueError(
+
+        logger.critical(
             "GEMINI_API_KEY is missing from the .env file."
         )
+
+        return
 
     client = genai.Client(api_key=api_key)
 
     tickets = load_tickets()
 
-    # Test representative tickets during Phase 5
     selected_ids = {
         "T001",
         "T002",
@@ -468,9 +631,11 @@ def main():
         "T006"
     }
 
-    print("\n========== AI SUPPORT TRIAGE AGENT ==========")
-    print(f"Model: {MODEL_NAME}")
-    print(f"Maximum tool rounds: {MAX_TOOL_ROUNDS}")
+    logger.info("AI SUPPORT TRIAGE AGENT")
+    logger.info("Model: %s", MODEL_NAME)
+    logger.info("Maximum tool rounds: %s", MAX_TOOL_ROUNDS)
+
+    results = []
 
     for ticket in tickets:
 
@@ -484,16 +649,31 @@ def main():
                 ticket
             )
 
+            results.append(result)
+
             display_result(result)
 
-        except (errors.APIError, ValueError, TypeError) as error:
+        except Exception:
 
-            print(
-                f"\n[ERROR] Ticket {ticket['ticket_id']} "
-                f"could not be processed: {error}"
+            logger.exception(
+                "Ticket %s failed unexpectedly.",
+                ticket["ticket_id"]
             )
 
-    print("\n========== AGENT EXECUTION COMPLETED ==========")
+    completed = sum(
+        result["status"] == "completed"
+        for result in results
+    )
+
+    logger.info(
+        "Completed tickets: %s/%s attempted",
+        completed,
+        len(selected_ids.intersection(
+            ticket["ticket_id"] for ticket in tickets
+        ))
+    )
+
+    logger.info("AGENT EXECUTION COMPLETED")
 
 
 if __name__ == "__main__":

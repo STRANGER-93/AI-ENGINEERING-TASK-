@@ -158,24 +158,79 @@ AGENT_CONFIG = types.GenerateContentConfig(
 # 5. TOOL EXECUTION
 # ==================================================
 
-def execute_tool(tool_name: str, arguments: dict) -> dict:
-    """Execute a registered Python tool with the provided arguments."""
 
-    # Retrieve the requested function
-    function = TOOL_REGISTRY.get(tool_name)
+def validate_tool_arguments(
+    tool_name: str,
+    arguments: dict
+) -> dict:
 
-    # Reject unknown tools
-    if function is None:
+    """Validate and normalize model-generated tool arguments."""
+
+    if tool_name not in TOOL_REGISTRY:
         raise ValueError(f"Unknown tool: {tool_name}")
 
-    # Execute the selected function
-    result = function(**arguments)
+    if not isinstance(arguments, dict):
+        raise TypeError("Tool arguments must be a dictionary.")
 
-    # Ensure a consistent dictionary response
+    # Define the expected parameter for each tool
+    expected_parameters = {
+        "lookup_order_status": "order_id",
+        "classify_ticket_category": "text",
+        "check_refund_eligibility": "order_id"
+    }
+
+    parameter = expected_parameters[tool_name]
+
+    # Reject missing and unexpected arguments
+    if set(arguments.keys()) != {parameter}:
+        raise ValueError(
+            f"{tool_name} requires exactly "
+            f"one argument: {parameter}"
+        )
+
+    value = arguments[parameter]
+
+    # Validate argument data type
+    if not isinstance(value, str):
+        raise TypeError(
+            f"{parameter} must be a string."
+        )
+
+    # Reject empty arguments
+    if not value.strip():
+        raise ValueError(
+            f"{parameter} cannot be empty."
+        )
+
+    # Normalize order identifiers
+    if parameter == "order_id":
+        value = value.strip().upper()
+
+    return {parameter: value}
+
+
+def execute_tool(
+    tool_name: str,
+    arguments: dict
+) -> dict:
+
+    """Validate and execute a registered Python tool."""
+
+    validated_arguments = validate_tool_arguments(
+        tool_name,
+        arguments
+    )
+
+    function = TOOL_REGISTRY[tool_name]
+
+    result = function(**validated_arguments)
+
+    # Normalize the result into a dictionary
     if isinstance(result, dict):
         return result
 
     return {"result": result}
+
 
 
 # ==================================================
