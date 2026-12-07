@@ -1,0 +1,10 @@
+SHIPPING POLICY
+
+Order dispatch and delivery
+Paid orders with confirmed stock availability are normally dispatched within one to two business days after payment confirmation. Standard domestic delivery is estimated to take three to five business days from dispatch. Business days are Monday through Friday, excluding public holidays. These timeframes are estimates rather than guaranteed delivery dates. Unpaid orders are not dispatched. International delivery timelines must be confirmed separately and are not covered by these standard domestic estimates.
+
+Tracking information
+Tracking information becomes available after the carrier generates a tracking number. Customers can request an order status update by providing their order ID. A Shipped status means the order has left the warehouse and is in transit. It does not confirm an exact delivery date or the current physical location of the parcel. Support should not invent tracking numbers, dispatch dates, or carrier updates when those details are unavailable.
+
+Delayed and missing deliveries
+If a standard domestic shipment has not arrived after five business days from its confirmed dispatch date, support should initiate a delivery investigation with the shipping team. If a parcel is marked Delivered but the customer cannot locate it, support should ask the customer to check the delivery address and any safe delivery location before referring the case for investigation. A delayed shipment does not automatically qualify for a refund while it remains in transit. Refund eligibility is governed by the refund policy.

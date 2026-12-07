@@ -1,0 +1,10 @@
+CUSTOMER SUPPORT ESCALATION POLICY
+
+Support availability
+Customer support operates Monday through Friday, from 9:00 AM to 5:00 PM Nepal Standard Time, excluding public holidays. Tickets may be submitted at any time, including weekends. Tickets submitted outside operating hours are reviewed on the next business day. The standard target for an initial human response is one business day; this is not a guaranteed resolution time.
+
+Escalation categories
+Suspected duplicate charges, disputed payments, and approved refunds that remain outstanding beyond the refund processing window should be referred to the billing team. Missing parcels and shipments that exceed the applicable delivery estimate should be referred to the shipping team for investigation. Reproducible application crashes, checkout failures, and persistent technical errors should be referred to the technical support team. Support may request the affected device, application version, and a description of the error when investigating a technical issue.
+
+Manual review and communication
+If a policy exception is requested or the available information does not establish the correct outcome, the support team should arrange manual review rather than promise an exception. A case may also require manual review if order records conflict or essential evidence is unavailable. Support should explain what information is needed and identify the appropriate team when possible. A referral is a recommended next step unless an actual escalation action has been confirmed. No specific resolution deadline should be promised without verified information from the responsible team.

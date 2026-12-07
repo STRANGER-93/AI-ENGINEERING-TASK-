@@ -1,0 +1,10 @@
+REFUND POLICY
+
+Refund eligibility
+A refund requires a completed payment and an order that has not already been refunded. Paid orders with a Cancelled or Processing status are eligible for a refund. An order with Shipped status is in transit and is not currently eligible. A Delivered order is eligible when the delivery occurred between zero and 30 calendar days ago, inclusive. Delivered orders older than 30 calendar days are not eligible under the standard refund policy. Other order statuses do not qualify. If order information, refund records, or a valid delivery date are unavailable, support cannot confirm eligibility until the missing information is verified.
+
+Refund requests and damaged products
+Customers should provide their order ID and a description of the issue. For damaged products, support may request photographs of the product and its packaging to review the claim. Damage does not automatically override the eligibility rules. Eligibility means that a refund request can proceed to review; it does not mean that the refund has been approved or issued.
+
+Refund processing
+After a refund has been approved, the refund is expected to appear on the original payment method within five to seven business days. Business days are Monday through Friday, excluding public holidays. If the refund has not appeared after seven business days from approval, support should refer the case to the billing team. Support must not promise that a refund has been issued without verified confirmation.

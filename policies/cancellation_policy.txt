@@ -1,0 +1,10 @@
+CANCELLATION POLICY
+
+Before shipment
+Customers may request cancellation while an order is Pending or Processing, provided it has not been dispatched. They should provide the order ID and confirm which order they want to cancel. A support representative must verify the current order status before confirming whether cancellation is possible. A request to cancel does not change the order status by itself, and support must not report a successful cancellation until it has been confirmed.
+
+After shipment
+Orders with Shipped status cannot be cancelled through the standard cancellation process because they are already in transit. Customers who no longer want a shipped product may request a return after delivery, subject to the return policy. A Delivered order cannot be cancelled retrospectively. If the customer reports a problem with a delivered item, support should explain the applicable return or refund process instead of promising cancellation.
+
+Payment and refunds
+If a Pending order has not been paid for, cancellation does not create a refund because no completed payment exists. Paid Processing orders may be eligible for a refund before dispatch, and paid Cancelled orders may be eligible when a refund has not already been issued. Eligibility and approval must be verified under the refund policy. Customers should not be promised an immediate reversal of a payment merely because a cancellation was requested. If a cancellation is disputed or the current order status cannot be established, support should refer the case for manual review.

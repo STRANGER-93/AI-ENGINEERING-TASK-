@@ -1,0 +1,9 @@
+PAYMENT POLICY
+
+Payment confirmation
+An order payment is considered completed only after the payment record confirms successful collection of funds. A Pending payment or a temporary card authorization is not proof that funds were collected. Orders with incomplete payments cannot receive a refund for an uncollected amount. If the payment status is unavailable, support should explain that the payment must be verified before confirming a financial outcome.
+
+Duplicate charges and billing disputes
+Customers who believe they have been charged twice should provide the order ID, the transaction dates, and the amounts shown on their statements. Support may request the last four digits of the payment card if needed to identify the transactions. Customers must never be asked for their full card number, security code, password, or one-time password. A pending authorization and a completed charge can sometimes appear together, so a duplicate charge must be investigated before it is confirmed.
+
+The billing team should normally begin reviewing reported duplicate charges within two business days of receiving the required information. This is an investigation target, not a guaranteed resolution deadline. If a duplicate collected payment is verified, the billing team reviews the appropriate correction. Support must not claim that a duplicate charge has been reversed unless that action is confirmed. Approved standard order refunds follow the original payment method and processing timeframe stated in the refund policy. Customers who dispute an amount should be referred to billing for further review.
