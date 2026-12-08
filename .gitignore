@@ -20,3 +20,7 @@ Thumbs.db
 # Agent execution logs
 logs/
 *.log
+
+# Generated RAG embedding cache
+cache/embedding_cache.json
+cache/*.tmp
