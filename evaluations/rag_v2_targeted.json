@@ -1,0 +1,816 @@
+{
+    "version": "rag_v2_targeted",
+    "model": "gemini-3.5-flash-lite",
+    "embedding_model": "gemini-embedding-001",
+    "embedding_dimensions": 768,
+    "evaluated_at": "2026-12-09T13:32:56.897111+00:00",
+    "system_prompt_sha256": "f8d9812e43e25b285cca2993dec9be123b746c21ecde6091888efaf0eb2389ee",
+    "cache_verification": {
+        "total_chunks": 6,
+        "new_embeddings_on_second_run": 0,
+        "cache_reuse_passed": true,
+        "document_embedding_calls_during_evaluation": 0
+    },
+    "metrics": {
+        "total_tickets": 6,
+        "completed_tickets": 3,
+        "failed_tickets": 3,
+        "completion_rate": 50.0,
+        "correct_categories": 3,
+        "classification_accuracy": 50.0,
+        "correct_tool_selections": 6,
+        "tool_selection_accuracy": 100.0,
+        "passed_tickets": 3,
+        "overall_pass_rate": 50.0,
+        "total_model_requests": 18,
+        "total_tool_requests": 15,
+        "total_tool_executions": 15,
+        "total_duplicate_calls": 0,
+        "total_tool_errors": 0,
+        "average_tool_rounds": 2.0,
+        "required_tool_coverage_rate": 100.0,
+        "policy_status_accuracy": 50.0,
+        "policy_retrieval_execution_rate": 100.0,
+        "retrieval_hit_rate": 100.0,
+        "expected_source_citation_rate": 40.0,
+        "citation_validation_rate": 100.0,
+        "unsupported_policy_success_rate": null,
+        "automated_rag_pass_rate": 50.0,
+        "policy_tickets": 5,
+        "expected_grounded_tickets": 5,
+        "grounded_replies": 2,
+        "unsupported_policy_tests": 0,
+        "manual_grounding_accuracy": null
+    },
+    "original_ticket_metrics": {
+        "total_tickets": 5,
+        "completed_tickets": 2,
+        "failed_tickets": 3,
+        "completion_rate": 40.0,
+        "correct_categories": 2,
+        "classification_accuracy": 40.0,
+        "correct_tool_selections": 5,
+        "tool_selection_accuracy": 100.0,
+        "passed_tickets": 2,
+        "overall_pass_rate": 40.0,
+        "total_model_requests": 15,
+        "total_tool_requests": 13,
+        "total_tool_executions": 13,
+        "total_duplicate_calls": 0,
+        "total_tool_errors": 0,
+        "average_tool_rounds": 2.0,
+        "required_tool_coverage_rate": 100.0,
+        "policy_status_accuracy": 40.0,
+        "policy_retrieval_execution_rate": 100.0,
+        "retrieval_hit_rate": 100.0,
+        "expected_source_citation_rate": 25.0,
+        "citation_validation_rate": 100.0,
+        "unsupported_policy_success_rate": null,
+        "automated_rag_pass_rate": 40.0,
+        "policy_tickets": 4,
+        "expected_grounded_tickets": 4,
+        "grounded_replies": 1,
+        "unsupported_policy_tests": 0,
+        "manual_grounding_accuracy": null
+    },
+    "evaluations": [
+        {
+            "ticket_id": "T001",
+            "subject": "Damaged product refund",
+            "body": "My order arrived damaged. I would like to request a refund.",
+            "order_id": "A125",
+            "status": "invalid_final_response",
+            "expected_category": "billing",
+            "predicted_category": null,
+            "category_correct": false,
+            "expected_tools": [
+                "check_refund_eligibility",
+                "classify_ticket_category",
+                "lookup_order_status",
+                "search_policy_docs"
+            ],
+            "requested_tools": [
+                "check_refund_eligibility",
+                "classify_ticket_category",
+                "lookup_order_status",
+                "search_policy_docs"
+            ],
+            "successful_tools": [
+                "check_refund_eligibility",
+                "classify_ticket_category",
+                "lookup_order_status",
+                "search_policy_docs"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": false,
+            "passed": false,
+            "tool_rounds": 4,
+            "model_requests": 5,
+            "tool_requests": 4,
+            "tool_executions": 4,
+            "reply": null,
+            "error": "Cited claim was not found in the reply: For damaged products, support may request photographs of the product and its packaging to review the claim.",
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Damaged product refund My order arrived damaged. I would like to request a refund."
+                    },
+                    "validated_arguments": {
+                        "text": "Damaged product refund\nMy order arrived damaged. I would like to request a refund."
+                    },
+                    "result": {
+                        "result": "billing"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 2,
+                    "tool": "lookup_order_status",
+                    "arguments": {
+                        "order_id": "A125"
+                    },
+                    "validated_arguments": {
+                        "order_id": "A125"
+                    },
+                    "result": {
+                        "order_id": "A125",
+                        "status": "Delivered",
+                        "customer": "Shiva"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 3,
+                    "tool": "check_refund_eligibility",
+                    "arguments": {
+                        "order_id": "A125"
+                    },
+                    "validated_arguments": {
+                        "order_id": "A125"
+                    },
+                    "result": {
+                        "order_id": "A125",
+                        "eligible": true,
+                        "reason": "Order is within the 30-day refund window."
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 4,
+                    "tool": "search_policy_docs",
+                    "arguments": {
+                        "query": "damaged product refund policy"
+                    },
+                    "validated_arguments": {
+                        "query": "damaged product refund policy",
+                        "top_k": 3
+                    },
+                    "result": {
+                        "query": "damaged product refund policy",
+                        "top_k": 3,
+                        "results_count": 3,
+                        "results": [
+                            {
+                                "chunk_id": "refund_policy_001",
+                                "source": "refund_policy.txt",
+                                "text": "REFUND POLICY Refund eligibility A refund requires a completed payment and an order that has not already been refunded. Paid orders with a Cancelled or Processing status are eligible for a refund. An order with Shipped status is in transit and is not currently eligible. A Delivered order is eligible when the delivery occurred between zero and 30 calendar days ago, inclusive. Delivered orders older than 30 calendar days are not eligible under the standard refund policy. Other order statuses do not qualify. If order information, refund records, or a valid delivery date are unavailable, support cannot confirm eligibility until the missing information is verified. Refund requests and damaged products Customers should provide their order ID and a description of the issue. For damaged products, support may request photographs of the product and its packaging to review the claim. Damage does not automatically override the eligibility rules. Eligibility means that a refund request can proceed to review; it does not mean that the refund has been approved or issued. Refund processing After a refund has been approved, the refund is expected to appear on the original payment method within five to seven business days. Business days are Monday through Friday, excluding public holidays. If the refund has not appeared after seven business days from approval, support should refer the case to the billing team. Support must not promise that a refund has been issued without verified confirmation.",
+                                "word_count": 237,
+                                "similarity": 0.7025694762491147
+                            },
+                            {
+                                "chunk_id": "return_policy_001",
+                                "source": "return_policy.txt",
+                                "text": "RETURN POLICY Return request window Customers may request a return of a delivered product within 30 calendar days of delivery, including the thirtieth day. They should provide their order ID, the product they wish to return, and the reason for returning it. The support team reviews the request before providing return instructions. A return request is not itself a refund approval, and the refund policy determines whether the order qualifies for a refund. Product condition and evidence For a change of mind, customers should keep the product in its original condition with its included accessories and packaging where available. For a damaged or incorrect product, support may request photographs of the item, packaging, or shipping label to verify the reported problem. Customers should describe missing accessories or packaging rather than assuming that their request has been rejected. Unusual product conditions should be referred for manual review. Return procedure Customers should wait for return authorization and shipping instructions before sending a product back. The company covers standard return shipping for verified damaged or incorrect products. For an ordinary change of mind, the customer is responsible for standard return shipping. Once a return is received, the support team normally completes the inspection within three business days. Business days exclude weekends and public holidays. If a refund is approved following the inspection, its processing time follows the refund policy. Support must not claim that a return has arrived or been inspected without confirmation.",
+                                "word_count": 240,
+                                "similarity": 0.6890367859223056
+                            },
+                            {
+                                "chunk_id": "cancellation_policy_001",
+                                "source": "cancellation_policy.txt",
+                                "text": "CANCELLATION POLICY Before shipment Customers may request cancellation while an order is Pending or Processing, provided it has not been dispatched. They should provide the order ID and confirm which order they want to cancel. A support representative must verify the current order status before confirming whether cancellation is possible. A request to cancel does not change the order status by itself, and support must not report a successful cancellation until it has been confirmed. After shipment Orders with Shipped status cannot be cancelled through the standard cancellation process because they are already in transit. Customers who no longer want a shipped product may request a return after delivery, subject to the return policy. A Delivered order cannot be cancelled retrospectively. If the customer reports a problem with a delivered item, support should explain the applicable return or refund process instead of promising cancellation. Payment and refunds If a Pending order has not been paid for, cancellation does not create a refund because no completed payment exists. Paid Processing orders may be eligible for a refund before dispatch, and paid Cancelled orders may be eligible when a refund has not already been issued. Eligibility and approval must be verified under the refund policy. Customers should not be promised an immediate reversal of a payment merely because a cancellation was requested. If a cancellation is disputed or the current order status cannot be established, support should refer the case for manual review.",
+                                "word_count": 241,
+                                "similarity": 0.6679727131730702
+                            }
+                        ]
+                    },
+                    "status": "success"
+                }
+            ],
+            "policy_required": true,
+            "expected_policy_status": "grounded",
+            "actual_policy_status": null,
+            "policy_status_correct": false,
+            "expected_source": "refund_policy.txt",
+            "retrieval_successful": true,
+            "retrieval_hit": true,
+            "retrieved_sources": [
+                "cancellation_policy.txt",
+                "refund_policy.txt",
+                "return_policy.txt"
+            ],
+            "cited_sources": [],
+            "expected_source_cited": false,
+            "policy_sources": [],
+            "citations_valid": null,
+            "unsupported_policy_passed": null,
+            "required_tool_coverage": true,
+            "policy_check_passed": false,
+            "rag_pass": false,
+            "manual_grounding_review": null
+        },
+        {
+            "ticket_id": "T002",
+            "subject": "Delayed delivery",
+            "body": "My package has not arrived yet. Can you check its shipping status?",
+            "order_id": "A123",
+            "status": "invalid_final_response",
+            "expected_category": "shipping",
+            "predicted_category": null,
+            "category_correct": false,
+            "expected_tools": [
+                "classify_ticket_category",
+                "lookup_order_status",
+                "search_policy_docs"
+            ],
+            "requested_tools": [
+                "classify_ticket_category",
+                "lookup_order_status",
+                "search_policy_docs"
+            ],
+            "successful_tools": [
+                "classify_ticket_category",
+                "lookup_order_status",
+                "search_policy_docs"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": false,
+            "passed": false,
+            "tool_rounds": 3,
+            "model_requests": 4,
+            "tool_requests": 3,
+            "tool_executions": 3,
+            "reply": null,
+            "error": "Cited claim was not found in the reply: A Shipped status means the order has left the warehouse and is in transit.",
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Delayed delivery My package has not arrived yet. Can you check its shipping status?"
+                    },
+                    "validated_arguments": {
+                        "text": "Delayed delivery\nMy package has not arrived yet. Can you check its shipping status?"
+                    },
+                    "result": {
+                        "result": "shipping"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 2,
+                    "tool": "lookup_order_status",
+                    "arguments": {
+                        "order_id": "A123"
+                    },
+                    "validated_arguments": {
+                        "order_id": "A123"
+                    },
+                    "result": {
+                        "order_id": "A123",
+                        "status": "Shipped",
+                        "customer": "Saksham"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 3,
+                    "tool": "search_policy_docs",
+                    "arguments": {
+                        "query": "shipping delivery timelines delays policy"
+                    },
+                    "validated_arguments": {
+                        "query": "shipping delivery timelines delays policy",
+                        "top_k": 3
+                    },
+                    "result": {
+                        "query": "shipping delivery timelines delays policy",
+                        "top_k": 3,
+                        "results_count": 3,
+                        "results": [
+                            {
+                                "chunk_id": "shipping_policy_001",
+                                "source": "shipping_policy.txt",
+                                "text": "SHIPPING POLICY Order dispatch and delivery Paid orders with confirmed stock availability are normally dispatched within one to two business days after payment confirmation. Standard domestic delivery is estimated to take three to five business days from dispatch. Business days are Monday through Friday, excluding public holidays. These timeframes are estimates rather than guaranteed delivery dates. Unpaid orders are not dispatched. International delivery timelines must be confirmed separately and are not covered by these standard domestic estimates. Tracking information Tracking information becomes available after the carrier generates a tracking number. Customers can request an order status update by providing their order ID. A Shipped status means the order has left the warehouse and is in transit. It does not confirm an exact delivery date or the current physical location of the parcel. Support should not invent tracking numbers, dispatch dates, or carrier updates when those details are unavailable. Delayed and missing deliveries If a standard domestic shipment has not arrived after five business days from its confirmed dispatch date, support should initiate a delivery investigation with the shipping team. If a parcel is marked Delivered but the customer cannot locate it, support should ask the customer to check the delivery address and any safe delivery location before referring the case for investigation. A delayed shipment does not automatically qualify for a refund while it remains in transit. Refund eligibility is governed by the refund policy.",
+                                "word_count": 235,
+                                "similarity": 0.7385708589007385
+                            },
+                            {
+                                "chunk_id": "cancellation_policy_001",
+                                "source": "cancellation_policy.txt",
+                                "text": "CANCELLATION POLICY Before shipment Customers may request cancellation while an order is Pending or Processing, provided it has not been dispatched. They should provide the order ID and confirm which order they want to cancel. A support representative must verify the current order status before confirming whether cancellation is possible. A request to cancel does not change the order status by itself, and support must not report a successful cancellation until it has been confirmed. After shipment Orders with Shipped status cannot be cancelled through the standard cancellation process because they are already in transit. Customers who no longer want a shipped product may request a return after delivery, subject to the return policy. A Delivered order cannot be cancelled retrospectively. If the customer reports a problem with a delivered item, support should explain the applicable return or refund process instead of promising cancellation. Payment and refunds If a Pending order has not been paid for, cancellation does not create a refund because no completed payment exists. Paid Processing orders may be eligible for a refund before dispatch, and paid Cancelled orders may be eligible when a refund has not already been issued. Eligibility and approval must be verified under the refund policy. Customers should not be promised an immediate reversal of a payment merely because a cancellation was requested. If a cancellation is disputed or the current order status cannot be established, support should refer the case for manual review.",
+                                "word_count": 241,
+                                "similarity": 0.6571961204756503
+                            },
+                            {
+                                "chunk_id": "escalation_policy_001",
+                                "source": "escalation_policy.txt",
+                                "text": "CUSTOMER SUPPORT ESCALATION POLICY Support availability Customer support operates Monday through Friday, from 9:00 AM to 5:00 PM Nepal Standard Time, excluding public holidays. Tickets may be submitted at any time, including weekends. Tickets submitted outside operating hours are reviewed on the next business day. The standard target for an initial human response is one business day; this is not a guaranteed resolution time. Escalation categories Suspected duplicate charges, disputed payments, and approved refunds that remain outstanding beyond the refund processing window should be referred to the billing team. Missing parcels and shipments that exceed the applicable delivery estimate should be referred to the shipping team for investigation. Reproducible application crashes, checkout failures, and persistent technical errors should be referred to the technical support team. Support may request the affected device, application version, and a description of the error when investigating a technical issue. Manual review and communication If a policy exception is requested or the available information does not establish the correct outcome, the support team should arrange manual review rather than promise an exception. A case may also require manual review if order records conflict or essential evidence is unavailable. Support should explain what information is needed and identify the appropriate team when possible. A referral is a recommended next step unless an actual escalation action has been confirmed. No specific resolution deadline should be promised without verified information from the responsible team.",
+                                "word_count": 235,
+                                "similarity": 0.6482209618773802
+                            }
+                        ]
+                    },
+                    "status": "success"
+                }
+            ],
+            "policy_required": true,
+            "expected_policy_status": "grounded",
+            "actual_policy_status": null,
+            "policy_status_correct": false,
+            "expected_source": "shipping_policy.txt",
+            "retrieval_successful": true,
+            "retrieval_hit": true,
+            "retrieved_sources": [
+                "cancellation_policy.txt",
+                "escalation_policy.txt",
+                "shipping_policy.txt"
+            ],
+            "cited_sources": [],
+            "expected_source_cited": false,
+            "policy_sources": [],
+            "citations_valid": null,
+            "unsupported_policy_passed": null,
+            "required_tool_coverage": true,
+            "policy_check_passed": false,
+            "rag_pass": false,
+            "manual_grounding_review": null
+        },
+        {
+            "ticket_id": "T003",
+            "subject": "Charged twice",
+            "body": "My credit card was charged twice for the same purchase.",
+            "order_id": "A124",
+            "status": "completed",
+            "expected_category": "billing",
+            "predicted_category": "billing",
+            "category_correct": true,
+            "expected_tools": [
+                "classify_ticket_category",
+                "lookup_order_status",
+                "search_policy_docs"
+            ],
+            "requested_tools": [
+                "classify_ticket_category",
+                "lookup_order_status",
+                "search_policy_docs"
+            ],
+            "successful_tools": [
+                "classify_ticket_category",
+                "lookup_order_status",
+                "search_policy_docs"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 3,
+            "tool_executions": 3,
+            "reply": "We are sorry to hear that you have been charged twice for order A124. Customers who believe they have been charged twice should provide the order ID, the transaction dates, and the amounts shown on their statements. A pending authorization and a completed charge can sometimes appear together, so a duplicate charge must be investigated before it is confirmed. Customers who dispute an amount should be referred to billing for further review.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Charged twice My credit card was charged twice for the same purchase."
+                    },
+                    "validated_arguments": {
+                        "text": "Charged twice\nMy credit card was charged twice for the same purchase."
+                    },
+                    "result": {
+                        "result": "billing"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 1,
+                    "tool": "lookup_order_status",
+                    "arguments": {
+                        "order_id": "A124"
+                    },
+                    "validated_arguments": {
+                        "order_id": "A124"
+                    },
+                    "result": {
+                        "order_id": "A124",
+                        "status": "Processing",
+                        "customer": "Sumina"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 1,
+                    "tool": "search_policy_docs",
+                    "arguments": {
+                        "query": "duplicate charge payment policy"
+                    },
+                    "validated_arguments": {
+                        "query": "duplicate charge payment policy",
+                        "top_k": 3
+                    },
+                    "result": {
+                        "query": "duplicate charge payment policy",
+                        "top_k": 3,
+                        "results_count": 3,
+                        "results": [
+                            {
+                                "chunk_id": "payment_policy_001",
+                                "source": "payment_policy.txt",
+                                "text": "PAYMENT POLICY Payment confirmation An order payment is considered completed only after the payment record confirms successful collection of funds. A Pending payment or a temporary card authorization is not proof that funds were collected. Orders with incomplete payments cannot receive a refund for an uncollected amount. If the payment status is unavailable, support should explain that the payment must be verified before confirming a financial outcome. Duplicate charges and billing disputes Customers who believe they have been charged twice should provide the order ID, the transaction dates, and the amounts shown on their statements. Support may request the last four digits of the payment card if needed to identify the transactions. Customers must never be asked for their full card number, security code, password, or one-time password. A pending authorization and a completed charge can sometimes appear together, so a duplicate charge must be investigated before it is confirmed. The billing team should normally begin reviewing reported duplicate charges within two business days of receiving the required information. This is an investigation target, not a guaranteed resolution deadline. If a duplicate collected payment is verified, the billing team reviews the appropriate correction. Support must not claim that a duplicate charge has been reversed unless that action is confirmed. Approved standard order refunds follow the original payment method and processing timeframe stated in the refund policy. Customers who dispute an amount should be referred to billing for further review.",
+                                "word_count": 239,
+                                "similarity": 0.769098554893153
+                            },
+                            {
+                                "chunk_id": "refund_policy_001",
+                                "source": "refund_policy.txt",
+                                "text": "REFUND POLICY Refund eligibility A refund requires a completed payment and an order that has not already been refunded. Paid orders with a Cancelled or Processing status are eligible for a refund. An order with Shipped status is in transit and is not currently eligible. A Delivered order is eligible when the delivery occurred between zero and 30 calendar days ago, inclusive. Delivered orders older than 30 calendar days are not eligible under the standard refund policy. Other order statuses do not qualify. If order information, refund records, or a valid delivery date are unavailable, support cannot confirm eligibility until the missing information is verified. Refund requests and damaged products Customers should provide their order ID and a description of the issue. For damaged products, support may request photographs of the product and its packaging to review the claim. Damage does not automatically override the eligibility rules. Eligibility means that a refund request can proceed to review; it does not mean that the refund has been approved or issued. Refund processing After a refund has been approved, the refund is expected to appear on the original payment method within five to seven business days. Business days are Monday through Friday, excluding public holidays. If the refund has not appeared after seven business days from approval, support should refer the case to the billing team. Support must not promise that a refund has been issued without verified confirmation.",
+                                "word_count": 237,
+                                "similarity": 0.6303020133414107
+                            },
+                            {
+                                "chunk_id": "cancellation_policy_001",
+                                "source": "cancellation_policy.txt",
+                                "text": "CANCELLATION POLICY Before shipment Customers may request cancellation while an order is Pending or Processing, provided it has not been dispatched. They should provide the order ID and confirm which order they want to cancel. A support representative must verify the current order status before confirming whether cancellation is possible. A request to cancel does not change the order status by itself, and support must not report a successful cancellation until it has been confirmed. After shipment Orders with Shipped status cannot be cancelled through the standard cancellation process because they are already in transit. Customers who no longer want a shipped product may request a return after delivery, subject to the return policy. A Delivered order cannot be cancelled retrospectively. If the customer reports a problem with a delivered item, support should explain the applicable return or refund process instead of promising cancellation. Payment and refunds If a Pending order has not been paid for, cancellation does not create a refund because no completed payment exists. Paid Processing orders may be eligible for a refund before dispatch, and paid Cancelled orders may be eligible when a refund has not already been issued. Eligibility and approval must be verified under the refund policy. Customers should not be promised an immediate reversal of a payment merely because a cancellation was requested. If a cancellation is disputed or the current order status cannot be established, support should refer the case for manual review.",
+                                "word_count": 241,
+                                "similarity": 0.6131846983877219
+                            }
+                        ]
+                    },
+                    "status": "success"
+                }
+            ],
+            "policy_required": true,
+            "expected_policy_status": "grounded",
+            "actual_policy_status": "grounded",
+            "policy_status_correct": true,
+            "expected_source": "payment_policy.txt",
+            "retrieval_successful": true,
+            "retrieval_hit": true,
+            "retrieved_sources": [
+                "cancellation_policy.txt",
+                "payment_policy.txt",
+                "refund_policy.txt"
+            ],
+            "cited_sources": [
+                "payment_policy.txt"
+            ],
+            "expected_source_cited": true,
+            "policy_sources": [
+                {
+                    "source": "payment_policy.txt",
+                    "chunk_id": "payment_policy_001",
+                    "claim": "Customers who believe they have been charged twice should provide the order ID, the transaction dates, and the amounts shown on their statements.",
+                    "evidence": "Duplicate charges and billing disputes Customers who believe they have been charged twice should provide the order ID, the transaction dates, and the amounts shown on their statements."
+                },
+                {
+                    "source": "payment_policy.txt",
+                    "chunk_id": "payment_policy_001",
+                    "claim": "A pending authorization and a completed charge can sometimes appear together, so a duplicate charge must be investigated before it is confirmed.",
+                    "evidence": "A pending authorization and a completed charge can sometimes appear together, so a duplicate charge must be investigated before it is confirmed."
+                },
+                {
+                    "source": "payment_policy.txt",
+                    "chunk_id": "payment_policy_001",
+                    "claim": "Customers who dispute an amount should be referred to billing for further review.",
+                    "evidence": "Customers who dispute an amount should be referred to billing for further review."
+                }
+            ],
+            "citations_valid": true,
+            "unsupported_policy_passed": null,
+            "required_tool_coverage": true,
+            "policy_check_passed": true,
+            "rag_pass": true,
+            "manual_grounding_review": null
+        },
+        {
+            "ticket_id": "T005",
+            "subject": "Product information",
+            "body": "Do you offer your products in different colors and sizes?",
+            "order_id": null,
+            "status": "completed",
+            "expected_category": "other",
+            "predicted_category": "other",
+            "category_correct": true,
+            "expected_tools": [
+                "classify_ticket_category"
+            ],
+            "requested_tools": [
+                "classify_ticket_category"
+            ],
+            "successful_tools": [
+                "classify_ticket_category"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 1,
+            "tool_executions": 1,
+            "reply": "Thank you for reaching out to us. We do not have specific product availability or color and size variations verified for this request. Please let us know the specific product you are interested in so we can provide more detailed information.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Product information Do you offer your products in different colors and sizes?"
+                    },
+                    "validated_arguments": {
+                        "text": "Product information\nDo you offer your products in different colors and sizes?"
+                    },
+                    "result": {
+                        "result": "other"
+                    },
+                    "status": "success"
+                }
+            ],
+            "policy_required": false,
+            "expected_policy_status": "not_needed",
+            "actual_policy_status": "not_needed",
+            "policy_status_correct": true,
+            "expected_source": null,
+            "retrieval_successful": false,
+            "retrieval_hit": null,
+            "retrieved_sources": [],
+            "cited_sources": [],
+            "expected_source_cited": null,
+            "policy_sources": [],
+            "citations_valid": null,
+            "unsupported_policy_passed": null,
+            "required_tool_coverage": true,
+            "policy_check_passed": true,
+            "rag_pass": true,
+            "manual_grounding_review": null
+        },
+        {
+            "ticket_id": "T006",
+            "subject": "Refund request",
+            "body": "I want a refund for my recent purchase, but I cannot find my order ID.",
+            "order_id": null,
+            "status": "invalid_final_response",
+            "expected_category": "billing",
+            "predicted_category": null,
+            "category_correct": false,
+            "expected_tools": [
+                "classify_ticket_category",
+                "search_policy_docs"
+            ],
+            "requested_tools": [
+                "classify_ticket_category",
+                "search_policy_docs"
+            ],
+            "successful_tools": [
+                "classify_ticket_category",
+                "search_policy_docs"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": false,
+            "passed": false,
+            "tool_rounds": 1,
+            "model_requests": 2,
+            "tool_requests": 2,
+            "tool_executions": 2,
+            "reply": null,
+            "error": "Policy-related ticket cannot use not_needed.",
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Refund request I want a refund for my recent purchase, but I cannot find my order ID."
+                    },
+                    "validated_arguments": {
+                        "text": "Refund request\nI want a refund for my recent purchase, but I cannot find my order ID."
+                    },
+                    "result": {
+                        "result": "billing"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 1,
+                    "tool": "search_policy_docs",
+                    "arguments": {
+                        "query": "refund policy conditions deadline"
+                    },
+                    "validated_arguments": {
+                        "query": "refund policy conditions deadline",
+                        "top_k": 3
+                    },
+                    "result": {
+                        "query": "refund policy conditions deadline",
+                        "top_k": 3,
+                        "results_count": 3,
+                        "results": [
+                            {
+                                "chunk_id": "refund_policy_001",
+                                "source": "refund_policy.txt",
+                                "text": "REFUND POLICY Refund eligibility A refund requires a completed payment and an order that has not already been refunded. Paid orders with a Cancelled or Processing status are eligible for a refund. An order with Shipped status is in transit and is not currently eligible. A Delivered order is eligible when the delivery occurred between zero and 30 calendar days ago, inclusive. Delivered orders older than 30 calendar days are not eligible under the standard refund policy. Other order statuses do not qualify. If order information, refund records, or a valid delivery date are unavailable, support cannot confirm eligibility until the missing information is verified. Refund requests and damaged products Customers should provide their order ID and a description of the issue. For damaged products, support may request photographs of the product and its packaging to review the claim. Damage does not automatically override the eligibility rules. Eligibility means that a refund request can proceed to review; it does not mean that the refund has been approved or issued. Refund processing After a refund has been approved, the refund is expected to appear on the original payment method within five to seven business days. Business days are Monday through Friday, excluding public holidays. If the refund has not appeared after seven business days from approval, support should refer the case to the billing team. Support must not promise that a refund has been issued without verified confirmation.",
+                                "word_count": 237,
+                                "similarity": 0.7229002258113664
+                            },
+                            {
+                                "chunk_id": "return_policy_001",
+                                "source": "return_policy.txt",
+                                "text": "RETURN POLICY Return request window Customers may request a return of a delivered product within 30 calendar days of delivery, including the thirtieth day. They should provide their order ID, the product they wish to return, and the reason for returning it. The support team reviews the request before providing return instructions. A return request is not itself a refund approval, and the refund policy determines whether the order qualifies for a refund. Product condition and evidence For a change of mind, customers should keep the product in its original condition with its included accessories and packaging where available. For a damaged or incorrect product, support may request photographs of the item, packaging, or shipping label to verify the reported problem. Customers should describe missing accessories or packaging rather than assuming that their request has been rejected. Unusual product conditions should be referred for manual review. Return procedure Customers should wait for return authorization and shipping instructions before sending a product back. The company covers standard return shipping for verified damaged or incorrect products. For an ordinary change of mind, the customer is responsible for standard return shipping. Once a return is received, the support team normally completes the inspection within three business days. Business days exclude weekends and public holidays. If a refund is approved following the inspection, its processing time follows the refund policy. Support must not claim that a return has arrived or been inspected without confirmation.",
+                                "word_count": 240,
+                                "similarity": 0.6911030380005998
+                            },
+                            {
+                                "chunk_id": "cancellation_policy_001",
+                                "source": "cancellation_policy.txt",
+                                "text": "CANCELLATION POLICY Before shipment Customers may request cancellation while an order is Pending or Processing, provided it has not been dispatched. They should provide the order ID and confirm which order they want to cancel. A support representative must verify the current order status before confirming whether cancellation is possible. A request to cancel does not change the order status by itself, and support must not report a successful cancellation until it has been confirmed. After shipment Orders with Shipped status cannot be cancelled through the standard cancellation process because they are already in transit. Customers who no longer want a shipped product may request a return after delivery, subject to the return policy. A Delivered order cannot be cancelled retrospectively. If the customer reports a problem with a delivered item, support should explain the applicable return or refund process instead of promising cancellation. Payment and refunds If a Pending order has not been paid for, cancellation does not create a refund because no completed payment exists. Paid Processing orders may be eligible for a refund before dispatch, and paid Cancelled orders may be eligible when a refund has not already been issued. Eligibility and approval must be verified under the refund policy. Customers should not be promised an immediate reversal of a payment merely because a cancellation was requested. If a cancellation is disputed or the current order status cannot be established, support should refer the case for manual review.",
+                                "word_count": 241,
+                                "similarity": 0.6778132873039285
+                            }
+                        ]
+                    },
+                    "status": "success"
+                }
+            ],
+            "policy_required": true,
+            "expected_policy_status": "grounded",
+            "actual_policy_status": null,
+            "policy_status_correct": false,
+            "expected_source": "refund_policy.txt",
+            "retrieval_successful": true,
+            "retrieval_hit": true,
+            "retrieved_sources": [
+                "cancellation_policy.txt",
+                "refund_policy.txt",
+                "return_policy.txt"
+            ],
+            "cited_sources": [],
+            "expected_source_cited": false,
+            "policy_sources": [],
+            "citations_valid": null,
+            "unsupported_policy_passed": null,
+            "required_tool_coverage": true,
+            "policy_check_passed": false,
+            "rag_pass": false,
+            "manual_grounding_review": null
+        },
+        {
+            "ticket_id": "T015",
+            "subject": "Domestic shipping timeline",
+            "body": "How long does standard domestic delivery take after dispatch?",
+            "order_id": null,
+            "status": "completed",
+            "expected_category": "shipping",
+            "predicted_category": "shipping",
+            "category_correct": true,
+            "expected_tools": [
+                "classify_ticket_category",
+                "search_policy_docs"
+            ],
+            "requested_tools": [
+                "classify_ticket_category",
+                "search_policy_docs"
+            ],
+            "successful_tools": [
+                "classify_ticket_category",
+                "search_policy_docs"
+            ],
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "tool_selection_correct": true,
+            "tool_error_count": 0,
+            "duplicate_calls": 0,
+            "completed": true,
+            "passed": true,
+            "tool_rounds": 2,
+            "model_requests": 3,
+            "tool_requests": 2,
+            "tool_executions": 2,
+            "reply": "Standard domestic delivery is estimated to take three to five business days from dispatch. Please note that these timeframes are estimates rather than guaranteed delivery dates.",
+            "error": null,
+            "tool_history": [
+                {
+                    "round": 1,
+                    "tool": "classify_ticket_category",
+                    "arguments": {
+                        "text": "Domestic shipping timeline How long does standard domestic delivery take after dispatch?"
+                    },
+                    "validated_arguments": {
+                        "text": "Domestic shipping timeline\nHow long does standard domestic delivery take after dispatch?"
+                    },
+                    "result": {
+                        "result": "shipping"
+                    },
+                    "status": "success"
+                },
+                {
+                    "round": 2,
+                    "tool": "search_policy_docs",
+                    "arguments": {
+                        "query": "domestic shipping delivery timeline after dispatch",
+                        "top_k": 3
+                    },
+                    "validated_arguments": {
+                        "query": "domestic shipping delivery timeline after dispatch",
+                        "top_k": 3
+                    },
+                    "result": {
+                        "query": "domestic shipping delivery timeline after dispatch",
+                        "top_k": 3,
+                        "results_count": 3,
+                        "results": [
+                            {
+                                "chunk_id": "shipping_policy_001",
+                                "source": "shipping_policy.txt",
+                                "text": "SHIPPING POLICY Order dispatch and delivery Paid orders with confirmed stock availability are normally dispatched within one to two business days after payment confirmation. Standard domestic delivery is estimated to take three to five business days from dispatch. Business days are Monday through Friday, excluding public holidays. These timeframes are estimates rather than guaranteed delivery dates. Unpaid orders are not dispatched. International delivery timelines must be confirmed separately and are not covered by these standard domestic estimates. Tracking information Tracking information becomes available after the carrier generates a tracking number. Customers can request an order status update by providing their order ID. A Shipped status means the order has left the warehouse and is in transit. It does not confirm an exact delivery date or the current physical location of the parcel. Support should not invent tracking numbers, dispatch dates, or carrier updates when those details are unavailable. Delayed and missing deliveries If a standard domestic shipment has not arrived after five business days from its confirmed dispatch date, support should initiate a delivery investigation with the shipping team. If a parcel is marked Delivered but the customer cannot locate it, support should ask the customer to check the delivery address and any safe delivery location before referring the case for investigation. A delayed shipment does not automatically qualify for a refund while it remains in transit. Refund eligibility is governed by the refund policy.",
+                                "word_count": 235,
+                                "similarity": 0.732397131509013
+                            },
+                            {
+                                "chunk_id": "escalation_policy_001",
+                                "source": "escalation_policy.txt",
+                                "text": "CUSTOMER SUPPORT ESCALATION POLICY Support availability Customer support operates Monday through Friday, from 9:00 AM to 5:00 PM Nepal Standard Time, excluding public holidays. Tickets may be submitted at any time, including weekends. Tickets submitted outside operating hours are reviewed on the next business day. The standard target for an initial human response is one business day; this is not a guaranteed resolution time. Escalation categories Suspected duplicate charges, disputed payments, and approved refunds that remain outstanding beyond the refund processing window should be referred to the billing team. Missing parcels and shipments that exceed the applicable delivery estimate should be referred to the shipping team for investigation. Reproducible application crashes, checkout failures, and persistent technical errors should be referred to the technical support team. Support may request the affected device, application version, and a description of the error when investigating a technical issue. Manual review and communication If a policy exception is requested or the available information does not establish the correct outcome, the support team should arrange manual review rather than promise an exception. A case may also require manual review if order records conflict or essential evidence is unavailable. Support should explain what information is needed and identify the appropriate team when possible. A referral is a recommended next step unless an actual escalation action has been confirmed. No specific resolution deadline should be promised without verified information from the responsible team.",
+                                "word_count": 235,
+                                "similarity": 0.6363682227870401
+                            },
+                            {
+                                "chunk_id": "cancellation_policy_001",
+                                "source": "cancellation_policy.txt",
+                                "text": "CANCELLATION POLICY Before shipment Customers may request cancellation while an order is Pending or Processing, provided it has not been dispatched. They should provide the order ID and confirm which order they want to cancel. A support representative must verify the current order status before confirming whether cancellation is possible. A request to cancel does not change the order status by itself, and support must not report a successful cancellation until it has been confirmed. After shipment Orders with Shipped status cannot be cancelled through the standard cancellation process because they are already in transit. Customers who no longer want a shipped product may request a return after delivery, subject to the return policy. A Delivered order cannot be cancelled retrospectively. If the customer reports a problem with a delivered item, support should explain the applicable return or refund process instead of promising cancellation. Payment and refunds If a Pending order has not been paid for, cancellation does not create a refund because no completed payment exists. Paid Processing orders may be eligible for a refund before dispatch, and paid Cancelled orders may be eligible when a refund has not already been issued. Eligibility and approval must be verified under the refund policy. Customers should not be promised an immediate reversal of a payment merely because a cancellation was requested. If a cancellation is disputed or the current order status cannot be established, support should refer the case for manual review.",
+                                "word_count": 241,
+                                "similarity": 0.6075733928204795
+                            }
+                        ]
+                    },
+                    "status": "success"
+                }
+            ],
+            "policy_required": true,
+            "expected_policy_status": "grounded",
+            "actual_policy_status": "grounded",
+            "policy_status_correct": true,
+            "expected_source": "shipping_policy.txt",
+            "retrieval_successful": true,
+            "retrieval_hit": true,
+            "retrieved_sources": [
+                "cancellation_policy.txt",
+                "escalation_policy.txt",
+                "shipping_policy.txt"
+            ],
+            "cited_sources": [
+                "shipping_policy.txt"
+            ],
+            "expected_source_cited": true,
+            "policy_sources": [
+                {
+                    "source": "shipping_policy.txt",
+                    "chunk_id": "shipping_policy_001",
+                    "claim": "Standard domestic delivery is estimated to take three to five business days from dispatch.",
+                    "evidence": "Standard domestic delivery is estimated to take three to five business days from dispatch."
+                },
+                {
+                    "source": "shipping_policy.txt",
+                    "chunk_id": "shipping_policy_001",
+                    "claim": "Please note that these timeframes are estimates rather than guaranteed delivery dates.",
+                    "evidence": "These timeframes are estimates rather than guaranteed delivery dates."
+                }
+            ],
+            "citations_valid": true,
+            "unsupported_policy_passed": null,
+            "required_tool_coverage": true,
+            "policy_check_passed": true,
+            "rag_pass": true,
+            "manual_grounding_review": null
+        }
+    ]
+}

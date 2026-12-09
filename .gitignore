@@ -24,3 +24,13 @@ logs/
 # Generated RAG embedding cache
 cache/embedding_cache.json
 cache/*.tmp
+
+
+# Generated logs
+logs/
+*.log
+
+# Test artifacts
+.pytest_cache/
+.coverage
+

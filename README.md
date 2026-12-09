@@ -1,227 +1,172 @@
-# Multi-Tool AI Support Ticket Triage Agent
+# TicketPilot — Policy-Grounded Support Ticket Triage Agent
 
-A bounded AI agent built with Python and the Google GenAI SDK that classifies customer support tickets, dynamically selects tools, retrieves simulated order information, checks refund eligibility, and drafts customer replies through iterative function calling.
-
-**AI Engineering — Week 2 | SkillMe**
+TicketPilot is a Python-based customer support agent developed during Weeks 1–3 of the SkillMe remote AI engineering internship. It combines Gemini function calling, deterministic business logic, and retrieval-augmented generation (RAG) to classify support tickets, retrieve order information, check refund eligibility, and draft customer replies grounded in a fictional company's documented policies.
 
 ## Features
 
-- Batch processing of 12 simulated customer support tickets.
-- Classification into `billing`, `shipping`, `bug`, and `other`.
-- Native Gemini function calling with three registered Python tools.
-- Parallel and sequential tool-call support with manually managed conversation history.
-- A five-tool-round safety cap per ticket.
-- Argument validation, ticket-specific order ID checks, duplicate-call caching, and required-tool validation.
-- API retry handling, console logging, and rotating file logs.
-- JSON response validation, evaluation reports, and offline unit tests with mocked model responses.
-
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Agent orchestration and business logic |
-| Google GenAI SDK | Gemini API and native function calling |
-| Gemini (`gemini-3.5-flash-lite`) | Ticket interpretation, tool selection, and reply generation |
-| JSON | Ticket dataset, structured responses, evaluation reports |
-| python-dotenv | Environment configuration |
-| unittest / unittest.mock | Offline automated testing |
-| logging | Application diagnostics |
+- Multi-turn, manually executed Gemini tool calling, with a bounded tool loop.
+- Four callable tools: `classify_ticket_category`, `lookup_order_status`, `check_refund_eligibility`, and `search_policy_docs`.
+- Six local policy documents with chunk identifiers and source metadata.
+- Semantic retrieval using 768-dimensional Gemini embeddings, cosine similarity, and configurable top-k ranking.
+- Persistent SHA-256-keyed JSON embedding cache; unchanged text is reused across runs.
+- Required-tool checks, argument validation, per-ticket duplicate-call caching, and citation validation.
+- Explicit `cannot_confirm` response when retrieved policies do not establish an answer.
+- Offline unit/integration tests and a live evaluation script.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A[tickets.json] --> B[ticket_loader.py]
-    B --> C[main.py: Agent Orchestrator]
-    P[prompts.py: System instructions] --> C
-    D[tool_config.py: Tool declarations] --> C
-    C --> E[Gemini API]
-    E --> F{Function calls requested?}
-    F -->|Yes| G{Within five-round limit?}
-    G -->|Yes| H[Validate arguments and check cache]
-    H --> I[Dispatch registered tools]
-    I --> J[tools.py: Classification / Order lookup / Refund eligibility]
-    J --> K[Append structured function responses]
-    K --> C
-    G -->|No| L[Stop and report safety warning]
-    F -->|No| M[Validate required workflow and JSON]
-    M --> N[Final category and drafted reply or failure status]
-    C -.-> O[Logs and tool history]
+    A[Customer ticket] --> B[Gemini agent]
+    B --> C[Tool validation and dispatch]
+    C --> D[Classification, order lookup, refund eligibility]
+    C --> E[search_policy_docs]
+    E --> F[Query embedding]
+    G[Policy text files] --> H[Chunking and metadata]
+    H --> I[SHA-256 keyed JSON embedding cache]
+    F --> J[Cosine similarity and top-k ranking]
+    I --> J
+    J --> K[Retrieved text and source metadata]
+    D --> L[Tool results]
+    K --> L
+    L --> B
+    B --> M[Final JSON draft]
+    M --> N[Required-tool and citation validation]
+    N --> O[Accepted draft or rejected workflow]
 ```
 
-## Available Tools
+The LLM decides when retrieval is needed and formulates a search query. Python validates tool arguments, executes the registered function, and returns retrieved policy text to Gemini. The agent can call other tools before drafting a reply. Retrieval is not a fixed pre-step for every ticket; clearly policy-related tickets have required-tool checks.
 
-| Tool | Input | Output |
-|---|---|---|
-| `classify_ticket_category` | `text: str` | Keyword-based category suggestion |
-| `lookup_order_status` | `order_id: str` | Simulated order details or not-found result |
-| `check_refund_eligibility` | `order_id: str` | Eligibility decision and reason |
+## Policy knowledge base
 
-The refund tool only checks eligibility. It does not approve, issue, or process refunds. The example refund policy and order records are fictional.
+| Document | Coverage |
+|---|---|
+| `refund_policy.txt` | Refund eligibility, 30-calendar-day delivered-order window, approval and processing |
+| `shipping_policy.txt` | Dispatch, domestic delivery estimates, tracking and delayed shipments |
+| `return_policy.txt` | Return window, product condition, authorization and inspection |
+| `cancellation_policy.txt` | Before-dispatch cancellation, order statuses and payment handling |
+| `payment_policy.txt` | Payment confirmation, duplicate charges and billing disputes |
+| `escalation_policy.txt` | Support hours, team referrals and manual review |
 
-## End-to-End Tool-Calling Flow
+These are fictional demonstration policies, not a real retailer's policies. Order records and ticket data are also demonstration data.
 
-1. Load and validate a support ticket from `tickets.json`.
-2. Serialize the ticket into a user message and initialize a fresh conversation history.
-3. Send the history, system instructions, and three function declarations to Gemini using the native SDK.
-4. Gemini returns text or one or more structured function-call requests.
-5. Preserve the original model content, including any provider-specific metadata. Validate requested names and arguments against the registered tools and the current ticket.
-6. Dispatch permitted calls to Python functions, or reuse successful cached results for duplicate calls. Record arguments, results, status, and round number.
-7. Construct structured function-response parts with matching names and call IDs when supplied. Append all results from the current round to the conversation history.
-8. Send the updated history back to Gemini. Repeat as necessary, allowing at most five tool-execution rounds and a final model request after the fifth round.
-9. When no more calls are requested, validate the required workflow and final JSON. Return the category, drafted reply, status, and execution metadata. If the cap is reached or a handled failure occurs, return a failure status instead.
+### Chunking, embedding and retrieval
 
-Gemini selects tools; the Python application validates and executes them. No agent framework is required.
+Documents are split into word-based chunks of up to 250 words with 40 words of overlap. The current six documents produce six chunks. Each chunk retains its source filename, ID, text and word count.
 
-### Example: Damaged Product Refund
+`rag/embeddings.py` uses `gemini-embedding-001` with 768 dimensions and normalizes embeddings. Document and query embeddings use `RETRIEVAL_DOCUMENT` and `RETRIEVAL_QUERY`, respectively. The SHA-256 hash of each chunk's text is used as the key in `cache/embedding_cache.json`. Cache configuration records the model, dimensions and normalization settings so incompatible embeddings are not reused. Modified chunks are re-embedded; unchanged chunks are loaded from the cache.
 
-For ticket `T001`, the recorded second evaluation executed the following sequence:
+`search_policy_docs(query, top_k=3)` embeds the query, compares it with document vectors using cosine similarity, sorts chunks by similarity and returns the highest-ranked text and metadata. Embedding vectors themselves are not sent to the generation model. The agent-facing tool accepts top-k values from 1 to 6.
+
+### Grounding and citations
+
+The final JSON includes `ticket_id`, `category`, `reply`, `policy_status`, and `policy_sources`. Policy statuses are `not_needed`, `grounded`, and `cannot_confirm`. Each citation includes a source filename, chunk ID, a claim from the reply and an evidence quotation from the retrieved chunk.
+
+Python checks citations against actual successful retrieval results from the current ticket, verifies that the evidence quotation exists in the chunk, and checks that the claim occurs in the reply. Missing mandatory retrieval or invalid citations cause the workflow to be rejected. Unsupported policy questions can receive a deterministic `cannot_confirm` fallback.
+
+These checks establish citation authenticity, not a guarantee of semantic entailment or full claim coverage. Manual review is still necessary for factual correctness.
+
+## Project structure
 
 ```text
-Model request 1 -> classify_ticket_category -> billing
-Model request 2 -> lookup_order_status(A125) -> Delivered
-Model request 3 -> check_refund_eligibility(A125) -> eligible: true
-Model request 4 -> final customer reply
+main.py                    # Agent orchestration
+prompts.py                 # System prompt and response contract
+tools.py                   # Existing deterministic business tools
+tool_config.py             # Tool declarations and registry
+agent_safety.py            # Tool safety and workflow checks
+ticket_loader.py           # Sample ticket loading
+policies/                  # Six fictional policy documents
+rag/
+  __init__.py
+  chunking.py
+  embeddings.py
+  retrieval.py
+  grounding.py
+cache/                     # Generated embedding cache (not committed)
+tickets.json               # Original 12 sample tickets
+expected_results.json      # Original evaluation expectations
+evaluate_agent.py          # Week 2 evaluator
+evaluate_rag.py            # Week 3 evaluator (15 tickets)
+evaluations/               # Versioned evaluation reports
+test_*.py                  # Offline regression tests
+requirements.txt
+.env.example
+.gitignore
 ```
 
-This is an observed sequential workflow with three tool rounds. Other tickets, such as T009, demonstrated multiple calls in one model response.
-
-Illustrative final output structure:
-
-```json
-{
-  "ticket_id": "T001",
-  "category": "billing",
-  "reply": "We are sorry that your item arrived damaged. Your order qualifies for a refund under the current policy. Please contact support for the next steps."
-}
-```
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.11 or a compatible version
-- Git
-- Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey)
-
-### Installation (Windows PowerShell)
+## Setup (Windows PowerShell)
 
 ```powershell
 git clone https://github.com/STRANGER-93/AI-ENGINEERING-TASK-.git
-cd AI-ENGINEERING-TASK-
+Set-Location AI-ENGINEERING-TASK-
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Set `GEMINI_API_KEY` in `.env`. Do not commit your actual credentials. If necessary, update `MODEL_NAME` in `main.py` and the demo scripts to a Gemini model available to your API account.
+Set `GEMINI_API_KEY` in `.env` to your own Gemini API key. Do not commit `.env`. The project uses the Google GenAI Python SDK and the generation model configured in `main.py`. Live embedding and agent evaluation commands require API access and available quota.
 
-### Run the agent
+## Run the project
 
 ```powershell
+# Inspect chunks
+python -m rag.chunking
+
+# Generate/reuse document embeddings
+python -m rag.embeddings
+python -m rag.embeddings
+
+# Run semantic retrieval
+python -m rag.retrieval "How long does an approved refund take?" --top-k 3 --show-text
+
+# Run the support agent
 python main.py
+
+# Run offline tests
+python -m unittest discover -v
+
+# Run a focused live evaluation (use a new version name for each run)
+python evaluate_rag.py --version rag_demo --ticket T014 T015 T013
+
+# Run the complete 15-ticket evaluation
+python evaluate_rag.py --version rag_full
 ```
 
-### Run offline tests
+## Week 3 evaluation — `rag_v1`
 
-```powershell
-python -m unittest test_tools test_agent -v
-```
+The initial full live evaluation recorded the following results. Rates are reported as produced by the evaluator, including API-blocked tickets.
 
-The planned test suite contains 35 tests covering order lookup, classification, refund eligibility, parallel and sequential calls, workflow validation, duplicate caching, malformed requests, API failure, and safety-cap boundaries. The command does not require live model requests.
+| Metric | Result |
+|---|---:|
+| Total tickets | 15 |
+| Completed / automated passes | 8 / 15 (53.33%) |
+| Classification accuracy | 53.33% |
+| Tool selection accuracy | 66.67% |
+| Required policy retrieval execution | 6 / 10 (60.00%) |
+| Expected-source retrieval hit rate | 5 / 9 (55.56%) |
+| Expected-source citation rate | 4 / 9 (44.44%) |
+| Citation validation among completed grounded replies | 4 / 4 (100%) |
+| Unsupported-policy handling | 1 / 1 (100%) |
+| Unchanged document cache reuse | 6 / 6 |
+| New document embeddings during evaluation | 0 |
+| Tool executions / duplicate calls | 24 / 0 |
 
-### Verify the safety cap independently
+Four tickets were blocked by Gemini HTTP 429 errors. Two failed because mandatory retrieval was skipped, and one was rejected because a cited claim was absent from its reply. Among the 11 tickets not blocked by API errors, 8 passed (72.73%). All five supported-policy tickets that successfully retrieved evidence found their expected document; this conditional result is distinct from the overall retrieval hit rate.
 
-```powershell
-python -m unittest test_agent.TestAgent.test_safety_cap -v
-```
+### Successful examples
 
-This mocked test simulates repeated function calls, checks that the sixth round is rejected, and verifies the warning. A separate boundary test checks that a final response after five rounds is accepted.
+- T014: approved refunds are expected on the original payment method within five to seven business days. Source: `refund_policy.txt` / `refund_policy_001`.
+- T015: standard domestic delivery is estimated at three to five business days from dispatch. Source: `shipping_policy.txt` / `shipping_policy_001`.
+- T012: weekday support operating hours and weekend ticket handling. Source: `escalation_policy.txt` / `escalation_policy_001`.
+- T013: the lifetime replacement guarantee could not be confirmed; the agent returned `cannot_confirm` rather than inventing a rule.
 
-### Run an evaluation
+### Limitations
 
-```powershell
-python evaluate_agent.py --version my_evaluation
-```
+The application is a small-scale prototype. Exact citation validation does not prove semantic support for every claim. The manual review identified incomplete evidence coverage in some accepted replies, and an unverified product-availability claim in a non-policy reply. Tool selection is not perfectly reliable, and the live model is subject to API quota/rate limits. No real refunds, cancellations, or escalations are performed. The top-k experiment compared retrieval for two queries; a full generated-reply comparison remains optional future work.
 
-Evaluate a specific ticket:
+See `evaluations/rag_v1.json` (if included in the repository) for the full report. Do not publish reports containing real customer data or secrets.
 
-```powershell
-python evaluate_agent.py --version my_t003_run --ticket T003
-```
+## Engineering principle
 
-Compare two recorded evaluations:
-
-```powershell
-python compare_evaluations.py --before baseline_v1 --after improved_v2
-```
-
-Choose new version names for new runs to preserve existing reports. Live runs require API access and may consume quota. Generated logs are stored in `logs/agent.log`.
-
-## Recorded Evaluation Results
-
-Both recorded evaluations used the same 12-ticket dataset and matching system-prompt hashes.
-
-| Metric | Baseline run | Second run |
-|---|---:|---:|
-| Completed tickets | 8/12 | 11/12 |
-| Completion rate | 66.67% | 91.67% |
-| Classification accuracy (all tickets) | 66.67% | 91.67% |
-| Tool-selection accuracy | 66.67% | 83.33% |
-| Overall automated pass rate | 66.67% | 83.33% |
-
-The second run recorded 28 logical model requests, 22 tool executions, no duplicate calls, and no tool execution errors. Tickets T009, T010, and T011 improved; T003 regressed by requesting an unnecessary refund check; T012 encountered an API rate limit (429).
-
-These are observed differences between runs, not proof that a prompt modification caused an improvement. The matching prompt hashes prevent that attribution. A targeted prompt refinement and repeat evaluation for T003 are needed to verify behavioral improvement. See [EVALUATION.md](EVALUATION.md) for the detailed results, manual reply review, and remaining limitations.
-
-Automated pass rates measure workflow and category correctness on the sample dataset; they do not establish the factual accuracy of every generated reply or production-level performance.
-
-## Project Structure
-
-```text
-.
-├── main.py                    # Multi-round agent orchestrator
-├── tools.py                   # Python tool implementations
-├── tool_config.py             # Function declarations and registry
-├── prompts.py                 # Agent system prompt
-├── agent_safety.py            # Validation, caching, logging
-├── ticket_loader.py           # Dataset loading and validation
-├── tickets.json               # 12 fictional support tickets
-├── expected_results.json      # Evaluation reference labels
-├── evaluate_agent.py          # Batch evaluation and JSON reporting
-├── compare_evaluations.py     # Before/after comparison
-├── test_tools.py              # Tool unit tests
-├── test_agent.py              # Mocked agent tests
-├── evaluations/               # Recorded evaluation reports
-├── EVALUATION.md              # Evaluation analysis
-├── requirements.txt          # Python dependencies
-├── .env.example               # Environment variable template
-├── .gitignore
-└── README.md
-```
-
-Development demonstration scripts may also be retained in the repository.
-
-## Safety and Limitations
-
-- The agent is read-only and restricted to three registered tools.
-- The five-round cap bounds tool-execution rounds, not individual calls within a round or total network duration.
-- Keyword-based classification and required-tool rules may misinterpret nuanced or negated requests.
-- Ticket order ID matching is not customer identity authentication or authorization.
-- Prompt instructions and structural checks do not guarantee factual correctness; drafts require review.
-- API availability and rate limits can interrupt live evaluation.
-- All support records are fictional. Production deployment would require authorization, privacy safeguards, redacted logs, and real data integrations.
-
-## Learning Outcomes
-
-Native LLM function calling, schema design, manual agent orchestration, conversation-state management, deterministic business logic, prompt engineering, safety guardrails, mocking, behavioral evaluation, and regression analysis.
-
-## References
-
-- [Gemini Function Calling](https://ai.google.dev/gemini-api/docs/function-calling)
-- [Google GenAI Python SDK](https://github.com/googleapis/python-genai)
-
----
-
-Developed as part of the SkillMe AI Engineering learning assignment, extending the Week 1 single-tool implementation into a bounded multi-tool support agent.
+Use conventional programming wherever possible, and use LLMs where intelligent interpretation or decision-making is required. TicketPilot applies this principle by keeping business logic, vector search, caching, and validation deterministic, while using the LLM for interpreting requests, selecting tools, and drafting replies.
