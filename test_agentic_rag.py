@@ -59,6 +59,26 @@ MOCK_POLICY_RESULT = {
     ]
 }
 
+def make_grounded_response(ticket):
+
+    evidence = MOCK_POLICY_RESULT["results"][0]["text"]
+
+    return make_final_response(
+        ticket,
+        "billing",
+        evidence,
+        policy_status="grounded",
+        policy_sources=[
+            {
+                "source": "refund_policy.txt",
+                "chunk_id": "refund_policy_001",
+                "claim": evidence,
+                "evidence": evidence,
+            }
+        ]
+    )
+
+
 
 def retrieval_call():
     """Create a simulated retrieval tool request."""

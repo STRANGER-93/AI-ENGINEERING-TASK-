@@ -1,4 +1,5 @@
 
+from email.mime import text
 import json
 import logging
 import re
@@ -7,7 +8,7 @@ from pathlib import Path
 from logging.handlers import RotatingFileHandler
 
 from tool_config import validate_tool_arguments
-
+from rag.grounding import requires_policy_retrieval
 
 logger = logging.getLogger("triage_agent")
 
@@ -170,6 +171,10 @@ def get_required_tools(ticket: dict) -> set:
     text = normalize_text(
         f"{ticket['subject']} {ticket['body']}"
     )
+    # Require policy retrieval independently of order ID
+    if requires_policy_retrieval(text):
+
+        required_tools.add("search_policy_docs")
 
     order_id = ticket.get("order_id")
 

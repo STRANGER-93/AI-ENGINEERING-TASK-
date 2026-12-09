@@ -18,6 +18,7 @@ from agent_safety import (
     get_required_tools,
     get_missing_tools
 )
+from rag.grounding import validate_grounding
 
 # ==================================================
 # 1. AGENT SETTINGS
@@ -109,10 +110,12 @@ def parse_final_response(text: str, ticket_id: str) -> dict:
         raise ValueError("Final response must be a JSON object.")
 
     required_fields = {
-        "ticket_id",
-        "category",
-        "reply"
-    }
+    "ticket_id",
+    "category",
+    "reply",
+    "policy_status",
+    "policy_sources",
+}
 
     if not required_fields.issubset(result):
         raise ValueError("Final response is missing required fields.")
@@ -134,9 +137,11 @@ def parse_final_response(text: str, ticket_id: str) -> dict:
         raise ValueError("Customer reply must be non-empty text.")
 
     return {
-        "ticket_id": result["ticket_id"],
-        "category": category,
-        "reply": reply
+    "ticket_id": result["ticket_id"],
+    "category": category,
+    "reply": reply,
+    "policy_status": result["policy_status"],
+    "policy_sources": result["policy_sources"],
     }
 
 
@@ -213,25 +218,39 @@ def run_agent(
     )
 
     # Standardized result builder
+    
+# Standardized result builder
     def make_result(
         status,
         category=None,
         reply=None,
-        error=None
+        error=None,
+        policy_status=None,
+        policy_sources=None
     ):
 
         return {
-            "ticket_id": ticket_id,
-            "status": status,
-            "category": category,
-            "reply": reply,
-            "error": error,
-            "tool_rounds": tool_rounds,
-            "model_requests": model_requests,
-            "tool_requests": len(tool_history),
-            "tool_executions": tool_executions,
-            "tool_history": tool_history
-        }
+        "ticket_id": ticket_id,
+        "status": status,
+        "category": category,
+        "reply": reply,
+        "error": error,
+
+        # NEW: Policy grounding information
+        "policy_status": policy_status,
+        "policy_sources": (
+            policy_sources
+            if policy_sources is not None
+            else []
+        ),
+
+        "tool_rounds": tool_rounds,
+        "model_requests": model_requests,
+        "tool_requests": len(tool_history),
+        "tool_executions": tool_executions,
+        "tool_history": tool_history
+    }
+
 
     while True:
 
@@ -328,13 +347,23 @@ def run_agent(
                     status="incomplete_workflow",
                     error=message
                 )
-
-            # Validate final response structure
+ 
+            # Validate final response structure and grounding
             try:
 
                 final_result = parse_final_response(
                     response.text,
                     ticket_id
+                )
+
+                # NEW: Validate policy citations against tool history
+                final_result = validate_grounding(
+                    final_result,
+                    tool_history,
+                    policy_required=(
+                        "search_policy_docs"
+                        in get_required_tools(ticket)
+                    )
                 )
 
             except (ValueError, TypeError) as error:
@@ -357,8 +386,11 @@ def run_agent(
             return make_result(
                 status="completed",
                 category=final_result["category"],
-                reply=final_result["reply"]
+                reply=final_result["reply"],
+                policy_status=final_result["policy_status"],
+                policy_sources=final_result["policy_sources"]
             )
+
 
         # ==========================================
         # 3. ENFORCE SAFETY CAP
@@ -596,6 +628,32 @@ def display_result(result: dict) -> None:
         result["reply"]
         or "No final reply generated. Manual review required."
     )
+
+    # Display grounding information
+    print(
+        f"\nPolicy status: "
+        f"{result.get('policy_status') or 'unavailable'}"
+    )
+
+    print("\nPolicy sources:")
+
+    policy_sources = result.get("policy_sources", [])
+
+    if not policy_sources:
+
+        print("- No policy sources cited.")
+
+    else:
+
+        for index, citation in enumerate(
+            policy_sources,
+            start=1
+        ):
+
+            print(f"\n[{index}] {citation['source']}")
+            print(f"    Chunk:    {citation['chunk_id']}")
+            print(f"    Claim:    {citation['claim']}")
+            print(f"    Evidence: {citation['evidence']}")
 
     print("=" * 65)
 

@@ -12,6 +12,8 @@ from agent_safety import (
     validate_ticket_tool_call,
     get_required_tools
 )
+from unittest.mock import Mock, patch
+from tool_config import TOOL_REGISTRY
 
 
 # ==================================================
@@ -87,10 +89,13 @@ def make_text_response(text):
     )
 
 
+
 def make_final_response(
     ticket,
     category,
-    reply
+    reply,
+    policy_status="not_needed",
+    policy_sources=None
 ):
 
     """Create a valid final JSON response."""
@@ -99,9 +104,16 @@ def make_final_response(
         json.dumps({
             "ticket_id": ticket["ticket_id"],
             "category": category,
-            "reply": reply
+            "reply": reply,
+            "policy_status": policy_status,
+            "policy_sources": (
+                policy_sources
+                if policy_sources is not None
+                else []
+            )
         })
     )
+
 
 
 def classification_call(ticket):
@@ -135,12 +147,55 @@ def make_mock_client(responses):
 # 3. AGENT ORCHESTRATION TESTS
 # ==================================================
 
+REFUND_EVIDENCE = (
+    "Delivered orders may qualify for refund "
+    "consideration within 30 calendar days."
+)
+
+REFUND_CITATIONS = [
+    {
+        "source": "refund_policy.txt",
+        "chunk_id": "refund_policy_001",
+        "claim": REFUND_EVIDENCE,
+        "evidence": REFUND_EVIDENCE,
+    }
+]
+
+REFUND_SEARCH_CALL = (
+    "search_policy_docs",
+    {"query": "Refund eligibility policy"}
+)
+
+
+def mock_refund_search(query, top_k=3):
+
+    return {
+        "query": query,
+        "top_k": top_k,
+        "results_count": 1,
+        "results": [
+            {
+                "source": "refund_policy.txt",
+                "chunk_id": "refund_policy_001",
+                "text": REFUND_EVIDENCE,
+                "word_count": len(
+                    REFUND_EVIDENCE.split()
+                ),
+                "similarity": 0.90,
+            }
+        ],
+    }
+
 class TestAgent(unittest.TestCase):
 
+    
+    @patch.dict(
+        TOOL_REGISTRY,
+        {"search_policy_docs": mock_refund_search}
+    )
     def test_parallel_tool_calls(self):
 
         first_response = make_tool_response(
-
             classification_call(REFUND_TICKET),
 
             (
@@ -151,36 +206,39 @@ class TestAgent(unittest.TestCase):
             (
                 "check_refund_eligibility",
                 {"order_id": "A125"}
-            )
-        )
+            ),
 
-        final_response = make_final_response(
-            REFUND_TICKET,
-            "billing",
-            "Your order qualifies for a refund."
+            REFUND_SEARCH_CALL
         )
 
         client = make_mock_client([
             first_response,
-            final_response
+
+            make_final_response(
+                REFUND_TICKET,
+                "billing",
+                REFUND_EVIDENCE,
+                "grounded",
+                REFUND_CITATIONS
+            )
         ])
 
-        result = run_agent(
-            client,
-            REFUND_TICKET
-        )
+        result = run_agent(client, REFUND_TICKET)
 
         self.assertEqual(
-            result["status"],
-            "completed"
+            result["status"], "completed"
         )
 
         self.assertEqual(result["tool_rounds"], 1)
         self.assertEqual(result["model_requests"], 2)
-        self.assertEqual(result["tool_requests"], 3)
-        self.assertEqual(result["tool_executions"], 3)
+        self.assertEqual(result["tool_requests"], 4)
+        self.assertEqual(result["tool_executions"], 4)
 
-        # Inspect the second API request's history
+        self.assertEqual(
+            result["policy_status"],
+            "grounded"
+        )
+
         second_request = (
             client.models.generate_content
             .call_args_list[1]
@@ -188,8 +246,6 @@ class TestAgent(unittest.TestCase):
 
         history = second_request.kwargs["contents"]
 
-        # The first three messages contain the user
-        # ticket, original model calls and tool results.
         self.assertEqual(history[0].role, "user")
         self.assertEqual(history[1].role, "model")
         self.assertEqual(history[2].role, "user")
@@ -200,11 +256,9 @@ class TestAgent(unittest.TestCase):
         )
 
         self.assertEqual(
-            len(history[2].parts),
-            3
+            len(history[2].parts), 4
         )
 
-        # Verify every result matches its original call
         for call, part in zip(
             first_response.function_calls,
             history[2].parts
@@ -220,32 +274,38 @@ class TestAgent(unittest.TestCase):
                 call.id
             )
 
+
+    @patch.dict(
+        TOOL_REGISTRY,
+        {"search_policy_docs": mock_refund_search}
+    )
     def test_sequential_tool_calls(self):
 
         client = make_mock_client([
-
             make_tool_response(
                 classification_call(REFUND_TICKET)
             ),
 
-            make_tool_response(
-                (
-                    "lookup_order_status",
-                    {"order_id": "A125"}
-                )
-            ),
+            make_tool_response((
+                "lookup_order_status",
+                {"order_id": "A125"}
+            )),
+
+            make_tool_response((
+                "check_refund_eligibility",
+                {"order_id": "A125"}
+            )),
 
             make_tool_response(
-                (
-                    "check_refund_eligibility",
-                    {"order_id": "A125"}
-                )
+                REFUND_SEARCH_CALL
             ),
 
             make_final_response(
                 REFUND_TICKET,
                 "billing",
-                "Your order qualifies for a refund."
+                REFUND_EVIDENCE,
+                "grounded",
+                REFUND_CITATIONS
             )
         ])
 
@@ -255,13 +315,13 @@ class TestAgent(unittest.TestCase):
         )
 
         self.assertEqual(
-            result["status"],
-            "completed"
+            result["status"], "completed"
         )
 
-        self.assertEqual(result["tool_rounds"], 3)
-        self.assertEqual(result["model_requests"], 4)
-        self.assertEqual(result["tool_executions"], 3)
+        self.assertEqual(result["tool_rounds"], 4)
+        self.assertEqual(result["model_requests"], 5)
+        self.assertEqual(result["tool_executions"], 4)
+
 
     def test_safety_cap(self):
 
@@ -532,7 +592,8 @@ class TestAgent(unittest.TestCase):
             {
                 "classify_ticket_category",
                 "lookup_order_status",
-                "check_refund_eligibility"
+                "check_refund_eligibility",
+                "search_policy_docs"
             }
         )
 
