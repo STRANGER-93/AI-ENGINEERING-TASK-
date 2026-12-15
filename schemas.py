@@ -8,33 +8,46 @@ from pydantic import BaseModel, ConfigDict, Field
 # 1. INCOMING TICKET SCHEMA
 # ==========================================
 
+
 class TicketRequest(BaseModel):
 
     model_config = ConfigDict(
-        str_strip_whitespace=True
+        str_strip_whitespace=True,
+        strict=True,
+        extra="forbid",
     )
 
     ticket_id: str = Field(
         ...,
         min_length=1,
+        max_length=100,
         description="Unique identifier of the support ticket"
     )
 
     subject: str = Field(
         ...,
         min_length=1,
+        max_length=200,
         description="Subject of the support ticket"
     )
 
     body: str = Field(
         ...,
         min_length=1,
+        max_length=5000,
         description="Detailed customer message"
     )
 
-    customer_email: Optional[str] = None
+    customer_email: Optional[str] = Field(
+        default=None,
+        max_length=254
+    )
 
-    order_id: Optional[str] = None
+    order_id: Optional[str] = Field(
+        default=None,
+        max_length=100
+    )
+
 
 
 # ==========================================

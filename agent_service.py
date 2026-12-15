@@ -6,6 +6,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
 from main import run_agent
 from rag.grounding import get_retrieved_sources
@@ -14,6 +15,10 @@ from rag.grounding import get_retrieved_sources
 # ==========================================
 # 1. GEMINI CLIENT INITIALIZATION
 # ==========================================
+
+
+GEMINI_TIMEOUT_MS = 20000
+
 
 def create_client():
     """Create a configured Gemini API client."""
@@ -28,7 +33,13 @@ def create_client():
             "GEMINI_API_KEY is missing from environment."
         )
 
-    return genai.Client(api_key=api_key)
+    return genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(
+            timeout=GEMINI_TIMEOUT_MS
+        )
+    )
+
 
 
 # ==========================================

@@ -19,7 +19,7 @@ from agent_safety import (
     get_missing_tools
 )
 from rag.grounding import validate_grounding
-
+import httpx
 # ==================================================
 # 1. AGENT SETTINGS
 # ==================================================
@@ -266,11 +266,23 @@ def run_agent(
         # 1. REQUEST MODEL RESPONSE
         # ==========================================
 
+        
         try:
 
             response = generate_with_retry(
                 client,
                 history
+            )
+
+        except (httpx.TimeoutException, TimeoutError):
+
+            logger.warning(
+                "Gemini request timed out."
+            )
+
+            return make_result(
+                status="api_error",
+                error="upstream_timeout"
             )
 
         except errors.APIError as error:
@@ -288,14 +300,16 @@ def run_agent(
 
         except Exception as error:
 
-            logger.exception(
-                "Unexpected model request failure"
+            logger.error(
+                "Unexpected model request failure: %s",
+                type(error).__name__
             )
 
             return make_result(
                 status="api_error",
                 error=type(error).__name__
             )
+
 
         # Validate the model response
         if (
