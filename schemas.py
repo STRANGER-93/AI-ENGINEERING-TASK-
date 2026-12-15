@@ -1,0 +1,105 @@
+
+from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+# ==========================================
+# 1. INCOMING TICKET SCHEMA
+# ==========================================
+
+class TicketRequest(BaseModel):
+
+    model_config = ConfigDict(
+        str_strip_whitespace=True
+    )
+
+    ticket_id: str = Field(
+        ...,
+        min_length=1,
+        description="Unique identifier of the support ticket"
+    )
+
+    subject: str = Field(
+        ...,
+        min_length=1,
+        description="Subject of the support ticket"
+    )
+
+    body: str = Field(
+        ...,
+        min_length=1,
+        description="Detailed customer message"
+    )
+
+    customer_email: Optional[str] = None
+
+    order_id: Optional[str] = None
+
+
+# ==========================================
+# 2. POLICY CITATION SCHEMA
+# ==========================================
+
+class PolicySource(BaseModel):
+
+    source: str
+    chunk_id: str
+    claim: str
+    evidence: str
+
+
+# ==========================================
+# 3. RETRIEVED POLICY SCHEMA
+# ==========================================
+
+class RetrievedPolicy(BaseModel):
+
+    source: str
+    chunk_id: str
+    similarity: Optional[float] = None
+
+
+# ==========================================
+# 4. TRIAGE RESPONSE SCHEMA
+# ==========================================
+
+class TriageResponse(BaseModel):
+
+    ticket_id: str
+    status: str
+
+    category: str
+    reply: str
+
+    policy_status: Optional[str] = None
+
+    policy_sources: list[PolicySource] = Field(
+        default_factory=list
+    )
+
+    tools_used: list[str] = Field(
+        default_factory=list
+    )
+
+    retrieved_policies: list[RetrievedPolicy] = Field(
+        default_factory=list
+    )
+
+    tool_rounds: int
+    model_requests: int
+    tool_requests: int
+    tool_executions: int
+
+    latency_ms: float
+
+
+# ==========================================
+# 5. HEALTH CHECK SCHEMA
+# ==========================================
+
+class HealthResponse(BaseModel):
+
+    status: str
+    service: str
+    version: str
