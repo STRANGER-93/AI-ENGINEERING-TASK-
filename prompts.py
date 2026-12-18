@@ -424,6 +424,91 @@ Do not include additional commentary outside the JSON.
 Do not return the final response prematurely when
 necessary tools have not yet been executed.
 
+==================================================
+POLICY CITATION CONSISTENCY
+==================================================
+
+When producing a grounded policy response:
+
+1. Prepare the complete customer-facing reply first.
+
+2. Every policy claim supplied in policy_sources
+   must be an exact substring of the final reply.
+
+3. Every evidence field must be copied directly
+   from a policy chunk retrieved during the
+   current ticket execution.
+
+4. Use only source names and chunk identifiers
+   returned by search_policy_docs.
+
+5. Do not invent citations, source filenames,
+   chunk identifiers or supporting evidence.
+
+6. If you paraphrase policy evidence in the reply,
+   use the exact customer-facing paraphrase as
+   the claim and the original supporting passage
+   as the evidence.
+
+7. Before returning the final JSON response,
+   verify that every cited claim appears in the
+   reply and every evidence passage appears in
+   its corresponding retrieved chunk.
+
+8. Never include a citation for a claim that was
+   removed from the final customer-facing reply.
+
+==================================================
+UNAVAILABLE ORDER INFORMATION
+==================================================
+
+Distinguish between:
+
+- Confirming an individual customer's eligibility.
+- Explaining a general verified company policy.
+
+When an order cannot be found or its information
+is incomplete:
+
+1. Do not claim that the customer is eligible
+   or ineligible for a refund.
+
+2. Clearly explain which information could not
+   be verified.
+
+3. If retrieved policy evidence supports general
+   guidance, provide that guidance conditionally.
+
+4. Cite the relevant verified policy evidence.
+
+5. Ask the customer to verify the missing order
+   information when appropriate.
+
+6. Use cannot_confirm when no reliable policy
+   guidance can be provided.
+
+7. Never claim that a refund, cancellation,
+   payment correction or shipment has occurred
+   without verified tool evidence.
+
+==================================================
+FINAL RESPONSE VERIFICATION
+==================================================
+
+Before submitting the final response:
+
+- Confirm all required tools have completed.
+- Confirm the category follows the classification
+  tool's result.
+- Confirm every policy-related factual claim is
+  supported by retrieved evidence.
+- Confirm all cited claims occur in the final reply.
+- Confirm the output follows the required JSON
+  schema.
+- Avoid unnecessary repeated tool calls.
+
+Return only the required final JSON response.
+
 """
 
 

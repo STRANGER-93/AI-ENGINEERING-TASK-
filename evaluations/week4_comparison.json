@@ -1,0 +1,193 @@
+{
+    "metrics": {
+        "completion": {
+            "before": 94.12,
+            "after": 100.0,
+            "change": 5.88
+        },
+        "category": {
+            "before": 94.12,
+            "after": 100.0,
+            "change": 5.88
+        },
+        "tools": {
+            "before": 100.0,
+            "after": 100.0,
+            "change": 0.0
+        },
+        "retrieval": {
+            "before": 100.0,
+            "after": 100.0,
+            "change": 0.0
+        },
+        "citation": {
+            "before": 85.71,
+            "after": 100.0,
+            "change": 14.29
+        },
+        "escalation": {
+            "before": 0.0,
+            "after": 100.0,
+            "change": 100.0
+        },
+        "reply_present": {
+            "before": 85.0,
+            "after": 100.0,
+            "change": 15.0
+        },
+        "overall_pass_rate": {
+            "before": 75.0,
+            "after": 100.0,
+            "change": 25.0
+        }
+    },
+    "tickets": {
+        "improved": [
+            {
+                "ticket_id": "W4-E002",
+                "subject": "Delayed refund",
+                "previous_failures": [
+                    "completion",
+                    "category",
+                    "citation",
+                    "reply_present"
+                ],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E003",
+                "subject": "Check refund eligibility",
+                "previous_failures": [
+                    "citation"
+                ],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E018",
+                "subject": "Something is wrong",
+                "previous_failures": [
+                    "escalation"
+                ],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E019",
+                "subject": "Unconfirmed special refund agreement",
+                "previous_failures": [
+                    "escalation",
+                    "reply_present"
+                ],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E020",
+                "subject": "Human agent requested",
+                "previous_failures": [
+                    "escalation",
+                    "reply_present"
+                ],
+                "current_failures": []
+            }
+        ],
+        "regressed": [],
+        "still_failing": [],
+        "still_passing": [
+            {
+                "ticket_id": "W4-E001",
+                "subject": "Refund processing time",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E004",
+                "subject": "Duplicate payment",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E005",
+                "subject": "Pending payment",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E006",
+                "subject": "Billing dispute verification",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E007",
+                "subject": "Shipping policy",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E008",
+                "subject": "Delayed package",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E009",
+                "subject": "Missing delivered package",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E010",
+                "subject": "Order tracking",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E011",
+                "subject": "Return shipping costs",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E012",
+                "subject": "Return shipping instructions",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E013",
+                "subject": "Cancellation and payment",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E014",
+                "subject": "Cancellation after shipping",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E015",
+                "subject": "Application login bug",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E016",
+                "subject": "Broken application interface",
+                "previous_failures": [],
+                "current_failures": []
+            },
+            {
+                "ticket_id": "W4-E017",
+                "subject": "General feedback",
+                "previous_failures": [],
+                "current_failures": []
+            }
+        ]
+    },
+    "latency": {
+        "before_ms": 8207.4,
+        "after_ms": 11080.43,
+        "change_ms": 2873.03,
+        "change_percent": 35.01
+    }
+}
