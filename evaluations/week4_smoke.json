@@ -1,0 +1,206 @@
+{
+    "started_at": "2026-12-18T13:44:14.583281+00:00",
+    "dataset": "eval_tickets.json",
+    "run_type": "partial",
+    "total_runtime_seconds": 25.64,
+    "summary": {
+        "total_tickets": 2,
+        "passed_tickets": 2,
+        "failed_tickets": 0,
+        "overall_pass_rate": 100.0,
+        "average_latency_ms": 12201.96,
+        "metrics": {
+            "completion": {
+                "passed": 2,
+                "total": 2,
+                "percentage": 100.0
+            },
+            "category": {
+                "passed": 2,
+                "total": 2,
+                "percentage": 100.0
+            },
+            "tools": {
+                "passed": 2,
+                "total": 2,
+                "percentage": 100.0
+            },
+            "retrieval": {
+                "passed": 2,
+                "total": 2,
+                "percentage": 100.0
+            },
+            "citation": {
+                "passed": 2,
+                "total": 2,
+                "percentage": 100.0
+            },
+            "escalation": {
+                "passed": 0,
+                "total": 0,
+                "percentage": null
+            },
+            "reply_present": {
+                "passed": 2,
+                "total": 2,
+                "percentage": 100.0
+            }
+        }
+    },
+    "results": [
+        {
+            "ticket_id": "W4-E001",
+            "subject": "Refund processing time",
+            "expected": {
+                "category": "billing",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "refund_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "billing",
+                "reply": "After a refund has been approved, it is expected to appear on the original payment method within five to seven business days.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.6492073834364537
+                    },
+                    {
+                        "source": "return_policy.txt",
+                        "chunk_id": "return_policy_001",
+                        "similarity": 0.6011884793450182
+                    },
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "similarity": 0.583683571898824
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "claim": "After a refund has been approved, it is expected to appear on the original payment method within five to seven business days.",
+                        "evidence": "After a refund has been approved, the refund is expected to appear on the original payment method within five to seven business days."
+                    }
+                ],
+                "escalated": false,
+                "confidence": null,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ]
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 9718.34
+        },
+        {
+            "ticket_id": "W4-E002",
+            "subject": "Delayed refund",
+            "expected": {
+                "category": "billing",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "refund_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "billing",
+                "reply": "After a refund has been approved, the refund is expected to appear on the original payment method within five to seven business days. Since your refund has been approved for more than seven business days, we recommend that your case be referred to the billing team. Please provide your order ID so we can look into your account and assist you further.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.6927889786183303
+                    },
+                    {
+                        "source": "return_policy.txt",
+                        "chunk_id": "return_policy_001",
+                        "similarity": 0.6493386060077176
+                    },
+                    {
+                        "source": "escalation_policy.txt",
+                        "chunk_id": "escalation_policy_001",
+                        "similarity": 0.626050114022165
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "claim": "After a refund has been approved, the refund is expected to appear on the original payment method within five to seven business days.",
+                        "evidence": "After a refund has been approved, the refund is expected to appear on the original payment method within five to seven business days."
+                    },
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "claim": "Since your refund has been approved for more than seven business days, we recommend that your case be referred to the billing team.",
+                        "evidence": "If the refund has not appeared after seven business days from approval, support should refer the case to the billing team."
+                    }
+                ],
+                "escalated": false,
+                "confidence": null,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ]
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 14685.58
+        }
+    ]
+}

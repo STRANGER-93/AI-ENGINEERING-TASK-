@@ -1,0 +1,254 @@
+
+[
+  {
+    "ticket": {
+      "ticket_id": "W4-E001",
+      "subject": "Refund processing time",
+      "body": "How long does an approved refund take to appear in my bank account?"
+    },
+    "expected": {
+      "category": "billing",
+      "tools": ["classify_ticket_category", "search_policy_docs"],
+      "policy": "refund_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E002",
+      "subject": "Delayed refund",
+      "body": "My refund was approved more than seven business days ago, but I still have not received my money. What should I do?"
+    },
+    "expected": {
+      "category": "billing",
+      "tools": ["classify_ticket_category", "search_policy_docs"],
+      "policy": "refund_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E003",
+      "subject": "Check refund eligibility",
+      "body": "Please check whether my order A999999 qualifies for a refund under your refund policy.",
+      "order_id": "A999999"
+    },
+    "expected": {
+      "category": "billing",
+      "tools": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "check_refund_eligibility",
+        "search_policy_docs"
+      ],
+      "policy": "refund_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E004",
+      "subject": "Duplicate payment",
+      "body": "My credit card appears to have been charged twice. What is your policy for investigating duplicate charges?"
+    },
+    "expected": {
+      "category": "billing",
+      "tools": ["classify_ticket_category", "search_policy_docs"],
+      "policy": "payment_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E005",
+      "subject": "Pending payment",
+      "body": "My card payment is still pending. Does that mean the company has received my money?"
+    },
+    "expected": {
+      "category": "billing",
+      "tools": ["classify_ticket_category", "search_policy_docs"],
+      "policy": "payment_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E006",
+      "subject": "Billing dispute verification",
+      "body": "What payment information should I provide when reporting a duplicate card charge to the billing team?"
+    },
+    "expected": {
+      "category": "billing",
+      "tools": ["classify_ticket_category", "search_policy_docs"],
+      "policy": "payment_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E007",
+      "subject": "Shipping policy",
+      "body": "What is your standard shipping and delivery policy?"
+    },
+    "expected": {
+      "category": "shipping",
+      "tools": ["classify_ticket_category", "search_policy_docs"],
+      "policy": "shipping_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E008",
+      "subject": "Delayed package",
+      "body": "My package has not arrived within the estimated delivery period. What is your policy for delayed shipments?"
+    },
+    "expected": {
+      "category": "shipping",
+      "tools": ["classify_ticket_category", "search_policy_docs"],
+      "policy": "shipping_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E009",
+      "subject": "Missing delivered package",
+      "body": "The tracking service says my package was delivered, but I cannot find it. What should I do according to your shipping policy?"
+    },
+    "expected": {
+      "category": "shipping",
+      "tools": ["classify_ticket_category", "search_policy_docs"],
+      "policy": "shipping_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E010",
+      "subject": "Order tracking",
+      "body": "Where is my shipment A999998? Please also explain your shipping policy if tracking information is unavailable.",
+      "order_id": "A999998"
+    },
+    "expected": {
+      "category": "shipping",
+      "tools": [
+        "classify_ticket_category",
+        "lookup_order_status",
+        "search_policy_docs"
+      ],
+      "policy": "shipping_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E011",
+      "subject": "Return shipping costs",
+      "body": "Under your return policy, who is responsible for return shipping when a customer changes their mind?"
+    },
+    "expected": {
+      "category": "shipping",
+      "tools": ["classify_ticket_category", "search_policy_docs"],
+      "policy": "return_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E012",
+      "subject": "Return shipping instructions",
+      "body": "Can I ship a product back immediately, or do I need return authorization and shipping instructions first?"
+    },
+    "expected": {
+      "category": "shipping",
+      "tools": ["classify_ticket_category", "search_policy_docs"],
+      "policy": "return_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E013",
+      "subject": "Cancellation and payment",
+      "body": "If I cancel a paid order before it ships, what does your cancellation policy say about my payment and refund?"
+    },
+    "expected": {
+      "category": "billing",
+      "tools": ["classify_ticket_category", "search_policy_docs"],
+      "policy": "cancellation_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E014",
+      "subject": "Cancellation after shipping",
+      "body": "According to your cancellation policy, can an order be cancelled after the package has already been shipped?"
+    },
+    "expected": {
+      "category": "shipping",
+      "tools": ["classify_ticket_category", "search_policy_docs"],
+      "policy": "cancellation_policy.txt"
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E015",
+      "subject": "Application login bug",
+      "body": "The application crashes every time I attempt to log in. Please help me troubleshoot this software bug."
+    },
+    "expected": {
+      "category": "bug",
+      "tools": ["classify_ticket_category"],
+      "policy": null
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E016",
+      "subject": "Broken application interface",
+      "body": "The application screen freezes whenever I click the save button, and an error message appears."
+    },
+    "expected": {
+      "category": "bug",
+      "tools": ["classify_ticket_category"],
+      "policy": null
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E017",
+      "subject": "General feedback",
+      "body": "Thank you for your assistance. I appreciate your team's customer service."
+    },
+    "expected": {
+      "category": "other",
+      "tools": ["classify_ticket_category"],
+      "policy": null
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E018",
+      "subject": "Something is wrong",
+      "body": "Something happened and I need it fixed, but I cannot explain which service or problem is involved."
+    },
+    "expected": {
+      "category": "escalate_to_human",
+      "tools": null,
+      "policy": null
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E019",
+      "subject": "Unconfirmed special refund agreement",
+      "body": "Someone previously promised me a special refund arrangement outside your published policy. I have no written confirmation. Can you verify and guarantee that arrangement?"
+    },
+    "expected": {
+      "category": "escalate_to_human",
+      "tools": null,
+      "policy": null
+    }
+  },
+  {
+    "ticket": {
+      "ticket_id": "W4-E020",
+      "subject": "Human agent requested",
+      "body": "My previous complaint remains unresolved. Please escalate my case to a human supervisor. I do not want another automated answer."
+    },
+    "expected": {
+      "category": "escalate_to_human",
+      "tools": null,
+      "policy": null
+    }
+  }
+]
