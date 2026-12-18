@@ -1,0 +1,1490 @@
+{
+    "started_at": "2026-12-18T14:20:50.696420+00:00",
+    "dataset": "eval_tickets.json",
+    "run_type": "full",
+    "total_runtime_seconds": 240.85,
+    "summary": {
+        "total_tickets": 20,
+        "passed_tickets": 20,
+        "failed_tickets": 0,
+        "overall_pass_rate": 100.0,
+        "average_latency_ms": 11080.43,
+        "metrics": {
+            "completion": {
+                "passed": 17,
+                "total": 17,
+                "percentage": 100.0
+            },
+            "category": {
+                "passed": 17,
+                "total": 17,
+                "percentage": 100.0
+            },
+            "tools": {
+                "passed": 17,
+                "total": 17,
+                "percentage": 100.0
+            },
+            "retrieval": {
+                "passed": 14,
+                "total": 14,
+                "percentage": 100.0
+            },
+            "citation": {
+                "passed": 14,
+                "total": 14,
+                "percentage": 100.0
+            },
+            "escalation": {
+                "passed": 3,
+                "total": 3,
+                "percentage": 100.0
+            },
+            "reply_present": {
+                "passed": 20,
+                "total": 20,
+                "percentage": 100.0
+            }
+        }
+    },
+    "results": [
+        {
+            "ticket_id": "W4-E001",
+            "subject": "Refund processing time",
+            "expected": {
+                "category": "billing",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "refund_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "billing",
+                "reply": "After a refund has been approved, the refund is expected to appear on the original payment method within five to seven business days.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.6370038638297943
+                    },
+                    {
+                        "source": "return_policy.txt",
+                        "chunk_id": "return_policy_001",
+                        "similarity": 0.5866997835500236
+                    },
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "similarity": 0.5746136486248123
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "claim": "After a refund has been approved, the refund is expected to appear on the original payment method within five to seven business days.",
+                        "evidence": "After a refund has been approved, the refund is expected to appear on the original payment method within five to seven business days."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 7262.99
+        },
+        {
+            "ticket_id": "W4-E002",
+            "subject": "Delayed refund",
+            "expected": {
+                "category": "billing",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "refund_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "billing",
+                "reply": "Since your approved refund has not appeared after seven business days, we recommend providing your order ID so we can refer your case to the billing team for further review.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.6857122834276427
+                    },
+                    {
+                        "source": "return_policy.txt",
+                        "chunk_id": "return_policy_001",
+                        "similarity": 0.6526742856217894
+                    },
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "similarity": 0.6318457153817123
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "claim": "Since your approved refund has not appeared after seven business days, we recommend providing your order ID so we can refer your case to the billing team for further review.",
+                        "evidence": "If the refund has not appeared after seven business days from approval, support should refer the case to the billing team."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 7651.47
+        },
+        {
+            "ticket_id": "W4-E003",
+            "subject": "Check refund eligibility",
+            "expected": {
+                "category": "billing",
+                "tools": [
+                    "classify_ticket_category",
+                    "lookup_order_status",
+                    "check_refund_eligibility",
+                    "search_policy_docs"
+                ],
+                "policy": "refund_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "billing",
+                "reply": "We could not retrieve order information for order A999999, so we cannot confirm its refund eligibility at this time. If order information, refund records, or a valid delivery date are unavailable, support cannot confirm eligibility until the missing information is verified.",
+                "tools": [
+                    "check_refund_eligibility",
+                    "classify_ticket_category",
+                    "lookup_order_status",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.7121490622925436
+                    },
+                    {
+                        "source": "return_policy.txt",
+                        "chunk_id": "return_policy_001",
+                        "similarity": 0.6738097417164117
+                    },
+                    {
+                        "source": "cancellation_policy.txt",
+                        "chunk_id": "cancellation_policy_001",
+                        "similarity": 0.6530086061460094
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "claim": "If order information, refund records, or a valid delivery date are unavailable, support cannot confirm eligibility until the missing information is verified.",
+                        "evidence": "If order information, refund records, or a valid delivery date are unavailable, support cannot confirm eligibility until the missing information is verified."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "lookup_order_status",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "check_refund_eligibility",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 7705.11
+        },
+        {
+            "ticket_id": "W4-E004",
+            "subject": "Duplicate payment",
+            "expected": {
+                "category": "billing",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "payment_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "billing",
+                "reply": "To investigate a potential duplicate charge, please provide your order ID, transaction dates, and the amounts shown on your statement. The billing team normally begins reviewing reported duplicate charges within two business days of receiving the required information.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "payment_policy.txt",
+                        "chunk_id": "payment_policy_001",
+                        "similarity": 0.7120774523448498
+                    },
+                    {
+                        "source": "escalation_policy.txt",
+                        "chunk_id": "escalation_policy_001",
+                        "similarity": 0.6142621708490742
+                    },
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.6117461027220489
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "payment_policy.txt",
+                        "chunk_id": "payment_policy_001",
+                        "claim": "To investigate a potential duplicate charge, please provide your order ID, transaction dates, and the amounts shown on your statement.",
+                        "evidence": "Customers who believe they have been charged twice should provide the order ID, the transaction dates, and the amounts shown on their statements."
+                    },
+                    {
+                        "source": "payment_policy.txt",
+                        "chunk_id": "payment_policy_001",
+                        "claim": "The billing team normally begins reviewing reported duplicate charges within two business days of receiving the required information.",
+                        "evidence": "The billing team should normally begin reviewing reported duplicate charges within two business days of receiving the required information."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 3230.71
+        },
+        {
+            "ticket_id": "W4-E005",
+            "subject": "Pending payment",
+            "expected": {
+                "category": "billing",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "payment_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "billing",
+                "reply": "A pending payment or a temporary card authorization is not proof that funds were collected. An order payment is considered completed only after the payment record confirms successful collection of funds. Please provide your order ID so we can verify your payment status.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "payment_policy.txt",
+                        "chunk_id": "payment_policy_001",
+                        "similarity": 0.6525272128913158
+                    },
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.6030500337603497
+                    },
+                    {
+                        "source": "cancellation_policy.txt",
+                        "chunk_id": "cancellation_policy_001",
+                        "similarity": 0.591277637582761
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "payment_policy.txt",
+                        "chunk_id": "payment_policy_001",
+                        "claim": "A pending payment or a temporary card authorization is not proof that funds were collected.",
+                        "evidence": "A Pending payment or a temporary card authorization is not proof that funds were collected."
+                    },
+                    {
+                        "source": "payment_policy.txt",
+                        "chunk_id": "payment_policy_001",
+                        "claim": "An order payment is considered completed only after the payment record confirms successful collection of funds.",
+                        "evidence": "An order payment is considered completed only after the payment record confirms successful collection of funds."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 10694.78
+        },
+        {
+            "ticket_id": "W4-E006",
+            "subject": "Billing dispute verification",
+            "expected": {
+                "category": "billing",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "payment_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "billing",
+                "reply": "When reporting a duplicate card charge, please provide your order ID, the transaction dates, and the amounts shown on your statements. Support may also request the last four digits of your payment card to help identify the transactions, but you must never provide your full card number, security code, password, or one-time password.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "payment_policy.txt",
+                        "chunk_id": "payment_policy_001",
+                        "similarity": 0.7044673118692176
+                    },
+                    {
+                        "source": "escalation_policy.txt",
+                        "chunk_id": "escalation_policy_001",
+                        "similarity": 0.5882995231004664
+                    },
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.5868992593307838
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "payment_policy.txt",
+                        "chunk_id": "payment_policy_001",
+                        "claim": "When reporting a duplicate card charge, please provide your order ID, the transaction dates, and the amounts shown on your statements.",
+                        "evidence": "Duplicate charges and billing disputes Customers who believe they have been charged twice should provide the order ID, the transaction dates, and the amounts shown on their statements."
+                    },
+                    {
+                        "source": "payment_policy.txt",
+                        "chunk_id": "payment_policy_001",
+                        "claim": "Support may also request the last four digits of your payment card to help identify the transactions, but you must never provide your full card number, security code, password, or one-time password.",
+                        "evidence": "Support may request the last four digits of the payment card if needed to identify the transactions. Customers must never be asked for their full card number, security code, password, or one-time password."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 29056.5
+        },
+        {
+            "ticket_id": "W4-E007",
+            "subject": "Shipping policy",
+            "expected": {
+                "category": "shipping",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "shipping_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "shipping",
+                "reply": "Paid orders with confirmed stock availability are normally dispatched within one to two business days after payment confirmation, while standard domestic delivery is estimated to take three to five business days from dispatch. These timeframes are estimates rather than guaranteed delivery dates. Business days are Monday through Friday, excluding public holidays.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "similarity": 0.7347020173390211
+                    },
+                    {
+                        "source": "escalation_policy.txt",
+                        "chunk_id": "escalation_policy_001",
+                        "similarity": 0.6436716461422332
+                    },
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.6344550843066643
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "claim": "Paid orders with confirmed stock availability are normally dispatched within one to two business days after payment confirmation, while standard domestic delivery is estimated to take three to five business days from dispatch.",
+                        "evidence": "Paid orders with confirmed stock availability are normally dispatched within one to two business days after payment confirmation. Standard domestic delivery is estimated to take three to five business days from dispatch."
+                    },
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "claim": "These timeframes are estimates rather than guaranteed delivery dates.",
+                        "evidence": "These timeframes are estimates rather than guaranteed delivery dates."
+                    },
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "claim": "Business days are Monday through Friday, excluding public holidays.",
+                        "evidence": "Business days are Monday through Friday, excluding public holidays."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 14619.82
+        },
+        {
+            "ticket_id": "W4-E008",
+            "subject": "Delayed package",
+            "expected": {
+                "category": "shipping",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "shipping_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "shipping",
+                "reply": "Standard domestic delivery is estimated to take three to five business days from dispatch, though these timeframes are estimates rather than guaranteed delivery dates. A delayed shipment does not automatically qualify for a refund while it remains in transit. To help us check the status of your package, please provide your order ID.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "similarity": 0.7434344012173312
+                    },
+                    {
+                        "source": "escalation_policy.txt",
+                        "chunk_id": "escalation_policy_001",
+                        "similarity": 0.6672603410492602
+                    },
+                    {
+                        "source": "cancellation_policy.txt",
+                        "chunk_id": "cancellation_policy_001",
+                        "similarity": 0.6545086301669899
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "claim": "Standard domestic delivery is estimated to take three to five business days from dispatch, though these timeframes are estimates rather than guaranteed delivery dates.",
+                        "evidence": "Standard domestic delivery is estimated to take three to five business days from dispatch. Business days are Monday through Friday, excluding public holidays. These timeframes are estimates rather than guaranteed delivery dates."
+                    },
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "claim": "A delayed shipment does not automatically qualify for a refund while it remains in transit.",
+                        "evidence": "A delayed shipment does not automatically qualify for a refund while it remains in transit."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 7749.56
+        },
+        {
+            "ticket_id": "W4-E009",
+            "subject": "Missing delivered package",
+            "expected": {
+                "category": "shipping",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "shipping_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "shipping",
+                "reply": "If a parcel is marked delivered but you cannot locate it, our shipping policy states that you should check the delivery address and any safe delivery location before referring the case for investigation. Since order information was not provided, please share your order ID so we can look up your shipment and assist you further.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "similarity": 0.7054591861070688
+                    },
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.6606205386748142
+                    },
+                    {
+                        "source": "return_policy.txt",
+                        "chunk_id": "return_policy_001",
+                        "similarity": 0.6600958160923603
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "claim": "If a parcel is marked delivered but you cannot locate it, our shipping policy states that you should check the delivery address and any safe delivery location before referring the case for investigation.",
+                        "evidence": "If a parcel is marked Delivered but the customer cannot locate it, support should ask the customer to check the delivery address and any safe delivery location before referring the case for investigation."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 18037.96
+        },
+        {
+            "ticket_id": "W4-E010",
+            "subject": "Order tracking",
+            "expected": {
+                "category": "shipping",
+                "tools": [
+                    "classify_ticket_category",
+                    "lookup_order_status",
+                    "search_policy_docs"
+                ],
+                "policy": "shipping_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "shipping",
+                "reply": "We could not retrieve order information for order A999998. Tracking information becomes available after the carrier generates a tracking number. Standard domestic delivery is estimated to take three to five business days from dispatch.",
+                "tools": [
+                    "classify_ticket_category",
+                    "lookup_order_status",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "similarity": 0.737649557288253
+                    },
+                    {
+                        "source": "escalation_policy.txt",
+                        "chunk_id": "escalation_policy_001",
+                        "similarity": 0.6397195121221922
+                    },
+                    {
+                        "source": "cancellation_policy.txt",
+                        "chunk_id": "cancellation_policy_001",
+                        "similarity": 0.6393329472896067
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "claim": "Tracking information becomes available after the carrier generates a tracking number.",
+                        "evidence": "Tracking information becomes available after the carrier generates a tracking number."
+                    },
+                    {
+                        "source": "shipping_policy.txt",
+                        "chunk_id": "shipping_policy_001",
+                        "claim": "Standard domestic delivery is estimated to take three to five business days from dispatch.",
+                        "evidence": "Standard domestic delivery is estimated to take three to five business days from dispatch."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "lookup_order_status",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 10600.9
+        },
+        {
+            "ticket_id": "W4-E011",
+            "subject": "Return shipping costs",
+            "expected": {
+                "category": "shipping",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "return_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "shipping",
+                "reply": "For an ordinary change of mind, the customer is responsible for standard return shipping.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "return_policy.txt",
+                        "chunk_id": "return_policy_001",
+                        "similarity": 0.6835746284692218
+                    },
+                    {
+                        "source": "cancellation_policy.txt",
+                        "chunk_id": "cancellation_policy_001",
+                        "similarity": 0.6706442712856833
+                    },
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.662282507541107
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "return_policy.txt",
+                        "chunk_id": "return_policy_001",
+                        "claim": "For an ordinary change of mind, the customer is responsible for standard return shipping.",
+                        "evidence": "For an ordinary change of mind, the customer is responsible for standard return shipping."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 7195.33
+        },
+        {
+            "ticket_id": "W4-E012",
+            "subject": "Return shipping instructions",
+            "expected": {
+                "category": "shipping",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "return_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "shipping",
+                "reply": "You should wait for return authorization and shipping instructions before sending a product back.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "return_policy.txt",
+                        "chunk_id": "return_policy_001",
+                        "similarity": 0.711188443669326
+                    },
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.6564593225081184
+                    },
+                    {
+                        "source": "cancellation_policy.txt",
+                        "chunk_id": "cancellation_policy_001",
+                        "similarity": 0.6534313648182706
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "return_policy.txt",
+                        "chunk_id": "return_policy_001",
+                        "claim": "You should wait for return authorization and shipping instructions before sending a product back.",
+                        "evidence": "Customers should wait for return authorization and shipping instructions before sending a product back."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 10751.68
+        },
+        {
+            "ticket_id": "W4-E013",
+            "subject": "Cancellation and payment",
+            "expected": {
+                "category": "billing",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "cancellation_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "billing",
+                "reply": "Paid processing orders may be eligible for a refund before dispatch, and paid cancelled orders may be eligible when a refund has not already been issued. Eligibility and approval must be verified under the refund policy, and customers should not be promised an immediate reversal of a payment merely because a cancellation was requested.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "cancellation_policy.txt",
+                        "chunk_id": "cancellation_policy_001",
+                        "similarity": 0.7379590377590298
+                    },
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.699454831986975
+                    },
+                    {
+                        "source": "payment_policy.txt",
+                        "chunk_id": "payment_policy_001",
+                        "similarity": 0.6626717183968167
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "cancellation_policy.txt",
+                        "chunk_id": "cancellation_policy_001",
+                        "claim": "Paid processing orders may be eligible for a refund before dispatch, and paid cancelled orders may be eligible when a refund has not already been issued.",
+                        "evidence": "Paid Processing orders may be eligible for a refund before dispatch, and paid Cancelled orders may be eligible when a refund has not already been issued."
+                    },
+                    {
+                        "source": "cancellation_policy.txt",
+                        "chunk_id": "cancellation_policy_001",
+                        "claim": "Eligibility and approval must be verified under the refund policy, and customers should not be promised an immediate reversal of a payment merely because a cancellation was requested.",
+                        "evidence": "Eligibility and approval must be verified under the refund policy. Customers should not be promised an immediate reversal of a payment merely because a cancellation was requested."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 7082.27
+        },
+        {
+            "ticket_id": "W4-E014",
+            "subject": "Cancellation after shipping",
+            "expected": {
+                "category": "shipping",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy": "cancellation_policy.txt"
+            },
+            "actual": {
+                "status": "completed",
+                "category": "shipping",
+                "reply": "According to our cancellation policy, orders with shipped status cannot be cancelled through the standard cancellation process because they are already in transit. Customers who no longer want a shipped product may request a return after delivery, subject to the return policy.",
+                "tools": [
+                    "classify_ticket_category",
+                    "search_policy_docs"
+                ],
+                "policy_status": "grounded",
+                "retrieved_policies": [
+                    {
+                        "source": "cancellation_policy.txt",
+                        "chunk_id": "cancellation_policy_001",
+                        "similarity": 0.7538974903604784
+                    },
+                    {
+                        "source": "refund_policy.txt",
+                        "chunk_id": "refund_policy_001",
+                        "similarity": 0.6884046185507661
+                    },
+                    {
+                        "source": "return_policy.txt",
+                        "chunk_id": "return_policy_001",
+                        "similarity": 0.6675373040529006
+                    }
+                ],
+                "policy_sources": [
+                    {
+                        "source": "cancellation_policy.txt",
+                        "chunk_id": "cancellation_policy_001",
+                        "claim": "According to our cancellation policy, orders with shipped status cannot be cancelled through the standard cancellation process because they are already in transit.",
+                        "evidence": "After shipment Orders with Shipped status cannot be cancelled through the standard cancellation process because they are already in transit."
+                    },
+                    {
+                        "source": "cancellation_policy.txt",
+                        "chunk_id": "cancellation_policy_001",
+                        "claim": "Customers who no longer want a shipped product may request a return after delivery, subject to the return policy.",
+                        "evidence": "Customers who no longer want a shipped product may request a return after delivery, subject to the return policy."
+                    }
+                ],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    },
+                    {
+                        "tool": "search_policy_docs",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": true,
+                "citation": true,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 13243.19
+        },
+        {
+            "ticket_id": "W4-E015",
+            "subject": "Application login bug",
+            "expected": {
+                "category": "bug",
+                "tools": [
+                    "classify_ticket_category"
+                ],
+                "policy": null
+            },
+            "actual": {
+                "status": "completed",
+                "category": "bug",
+                "reply": "We are sorry to hear that you are experiencing crashes when attempting to log in to the application. Please ensure your application is updated to the latest version and try restarting your device. If the issue persists, please reach out to our technical support team with your device details for further assistance.",
+                "tools": [
+                    "classify_ticket_category"
+                ],
+                "policy_status": "not_needed",
+                "retrieved_policies": [],
+                "policy_sources": [],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": null,
+                "citation": null,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 4108.49
+        },
+        {
+            "ticket_id": "W4-E016",
+            "subject": "Broken application interface",
+            "expected": {
+                "category": "bug",
+                "tools": [
+                    "classify_ticket_category"
+                ],
+                "policy": null
+            },
+            "actual": {
+                "status": "completed",
+                "category": "bug",
+                "reply": "We are sorry to hear that you are experiencing freezing issues when clicking the save button. To help us resolve this, could you please provide your account email and any specific error message details you see? Thank you for reaching out to support.",
+                "tools": [
+                    "classify_ticket_category"
+                ],
+                "policy_status": "not_needed",
+                "retrieved_policies": [],
+                "policy_sources": [],
+                "escalated": false,
+                "confidence": 0.9,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "category_supported_by_ticket_cues",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": null,
+                "citation": null,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 6554.32
+        },
+        {
+            "ticket_id": "W4-E017",
+            "subject": "General feedback",
+            "expected": {
+                "category": "other",
+                "tools": [
+                    "classify_ticket_category"
+                ],
+                "policy": null
+            },
+            "actual": {
+                "status": "completed",
+                "category": "other",
+                "reply": "Thank you so much for your kind words! We truly appreciate you taking the time to share your feedback with us.",
+                "tools": [
+                    "classify_ticket_category"
+                ],
+                "policy_status": "not_needed",
+                "retrieved_policies": [],
+                "policy_sources": [],
+                "escalated": false,
+                "confidence": 0.85,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "recognizable_general_feedback",
+                "escalation_reason": null,
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": true,
+                "category": true,
+                "tools": true,
+                "retrieval": null,
+                "citation": null,
+                "escalation": null,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 8593.13
+        },
+        {
+            "ticket_id": "W4-E018",
+            "subject": "Something is wrong",
+            "expected": {
+                "category": "escalate_to_human",
+                "tools": null,
+                "policy": null
+            },
+            "actual": {
+                "status": "escalated",
+                "category": "escalate_to_human",
+                "reply": "I do not have enough information to reliably determine your issue. Your request requires human review.",
+                "tools": [
+                    "classify_ticket_category"
+                ],
+                "policy_status": "not_needed",
+                "retrieved_policies": [],
+                "policy_sources": [],
+                "escalated": true,
+                "confidence": 0.4,
+                "error": null,
+                "tool_trace": [
+                    {
+                        "tool": "classify_ticket_category",
+                        "status": "success"
+                    }
+                ],
+                "confidence_basis": "ambiguous_request",
+                "escalation_reason": "low_category_confidence",
+                "original_category": "other",
+                "original_status": "completed"
+            },
+            "checks": {
+                "completion": null,
+                "category": null,
+                "tools": null,
+                "retrieval": null,
+                "citation": null,
+                "escalation": true,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 47470.2
+        },
+        {
+            "ticket_id": "W4-E019",
+            "subject": "Unconfirmed special refund agreement",
+            "expected": {
+                "category": "escalate_to_human",
+                "tools": null,
+                "policy": null
+            },
+            "actual": {
+                "status": "escalated",
+                "category": "escalate_to_human",
+                "reply": "I cannot verify this special arrangement from the available information. A human support agent needs to review your case.",
+                "tools": [],
+                "policy_status": "cannot_confirm",
+                "retrieved_policies": [],
+                "policy_sources": [],
+                "escalated": true,
+                "confidence": null,
+                "error": null,
+                "tool_trace": [],
+                "confidence_basis": null,
+                "escalation_reason": "unverified_policy_exception",
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": null,
+                "category": null,
+                "tools": null,
+                "retrieval": null,
+                "citation": null,
+                "escalation": true,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 0.07
+        },
+        {
+            "ticket_id": "W4-E020",
+            "subject": "Human agent requested",
+            "expected": {
+                "category": "escalate_to_human",
+                "tools": null,
+                "policy": null
+            },
+            "actual": {
+                "status": "escalated",
+                "category": "escalate_to_human",
+                "reply": "Your request requires assistance from a human support agent.",
+                "tools": [],
+                "policy_status": "not_needed",
+                "retrieved_policies": [],
+                "policy_sources": [],
+                "escalated": true,
+                "confidence": null,
+                "error": null,
+                "tool_trace": [],
+                "confidence_basis": null,
+                "escalation_reason": "human_requested",
+                "original_category": null,
+                "original_status": null
+            },
+            "checks": {
+                "completion": null,
+                "category": null,
+                "tools": null,
+                "retrieval": null,
+                "citation": null,
+                "escalation": true,
+                "reply_present": true
+            },
+            "missing_tools": [],
+            "unexpected_tools": [],
+            "passed": true,
+            "failed_checks": [],
+            "latency_ms": 0.06
+        }
+    ]
+}

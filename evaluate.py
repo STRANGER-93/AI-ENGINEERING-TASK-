@@ -253,6 +253,21 @@ def score_case(case, result, latency_ms):
             ),
             "error": result.get("error"),
             "tool_trace": trace,
+            "confidence_basis": result.get(
+                "confidence_basis"
+            ),
+
+            "escalation_reason": result.get(
+                "escalation_reason"
+            ),
+
+            "original_category": result.get(
+                "original_category"
+            ),
+
+            "original_status": result.get(
+                "original_status"
+            ),
         },
 
         "checks": checks,

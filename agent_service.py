@@ -10,7 +10,10 @@ from google.genai import types
 
 from main import run_agent
 from rag.grounding import get_retrieved_sources
-
+from guardrails import (
+    preflight_escalation,
+    apply_guardrails,
+)
 
 # ==========================================
 # 1. GEMINI CLIENT INITIALIZATION
@@ -177,40 +180,79 @@ def normalize_result(
 # 6. CENTRAL TRIAGE SERVICE
 # ==========================================
 
+
 def triage_ticket(
     ticket: dict,
     client=None
 ) -> dict:
-    """Process one ticket using the existing agent."""
+    """Process a ticket using the guarded agent."""
 
     ticket = normalize_ticket(ticket)
+
+    start_time = time.perf_counter()
+
+    # ======================================
+    # 1. PRE-EXECUTION GUARDRAILS
+    # ======================================
+
+    preflight_result = preflight_escalation(
+        ticket
+    )
+
+    if preflight_result is not None:
+
+        preflight_result["latency_ms"] = round(
+            (time.perf_counter() - start_time) * 1000,
+            2
+        )
+
+        return preflight_result
+
+    # ======================================
+    # 2. INITIALIZE GEMINI CLIENT
+    # ======================================
 
     owns_client = client is None
 
     if owns_client:
         client = create_client()
 
-    start_time = time.perf_counter()
-
     try:
 
-        # Existing Week 3 agent
+        # ==================================
+        # 3. EXECUTE EXISTING AGENT
+        # ==================================
+
         result = run_agent(
             client=client,
             ticket=ticket
         )
 
-        latency_ms = (
-            time.perf_counter() - start_time
-        ) * 1000
-
-        return normalize_result(
+        result = normalize_result(
             result,
-            latency_ms
+            latency_ms=(
+                time.perf_counter() - start_time
+            ) * 1000
         )
+
+        # ==================================
+        # 4. POST-EXECUTION GUARDRAILS
+        # ==================================
+
+        result = apply_guardrails(
+            ticket,
+            result
+        )
+
+        result["latency_ms"] = round(
+            (time.perf_counter() - start_time) * 1000,
+            2
+        )
+
+        return result
 
     finally:
 
-        # Close only clients created by this service
         if owns_client:
             client.close()
+

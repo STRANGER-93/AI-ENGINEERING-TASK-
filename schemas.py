@@ -98,7 +98,23 @@ class TriageResponse(BaseModel):
     retrieved_policies: list[RetrievedPolicy] = Field(
         default_factory=list
     )
+    
+    confidence: Optional[float] = Field(
+    default=None,
+    ge=0.0,
+    le=1.0
+)
 
+    confidence_basis: Optional[str] = None
+
+    escalated: bool = False
+
+    escalation_reason: Optional[str] = None
+
+    original_category: Optional[str] = None
+
+    original_status: Optional[str] = None
+    
     tool_rounds: int
     model_requests: int
     tool_requests: int

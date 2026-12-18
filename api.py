@@ -157,7 +157,11 @@ def triage(request: TicketRequest):
         result = triage_ticket(ticket)
 
         # Handle failures returned by the agent
-        if result.get("status") != "completed":
+        
+        if result.get("status") not in {
+            "completed",
+            "escalated",
+        }:
 
             error_code = get_agent_error_code(
                 result

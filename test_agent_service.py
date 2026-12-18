@@ -50,10 +50,16 @@ class TestAgentService(unittest.TestCase):
             "ticket_id": "W4-TEST-001",
             "status": "completed",
             "category": "billing",
-            "reply": "Test customer reply.",
+            "reply": "Refund policy content.",
             "error": None,
             "policy_status": "grounded",
-            "policy_sources": [],
+            "policy_sources": [
+            {
+                "source": "refund_policy.txt",
+                "chunk_id": "refund_policy_001",
+                "claim": "Refund policy content.",
+                "evidence": "Refund policy content.",
+            }],
             "tool_history": self.tool_history,
         }
 
