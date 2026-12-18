@@ -22,7 +22,8 @@ from test_agent import (
     make_mock_client,
     classification_call,
 )
-
+import json
+from test_agent import make_text_response
 
 # ==========================================
 # SAMPLE POLICY TICKET
@@ -59,24 +60,30 @@ MOCK_POLICY_RESULT = {
     ]
 }
 
+
 def make_grounded_response(ticket):
+    """Create a valid grounded mock Gemini response."""
 
-    evidence = MOCK_POLICY_RESULT["results"][0]["text"]
+    chunk = MOCK_POLICY_RESULT["results"][0]
+    evidence = chunk["text"]
 
-    return make_final_response(
-        ticket,
-        "billing",
-        evidence,
-        policy_status="grounded",
-        policy_sources=[
-            {
-                "source": "refund_policy.txt",
-                "chunk_id": "refund_policy_001",
-                "claim": evidence,
-                "evidence": evidence,
-            }
-        ]
+    return make_text_response(
+        json.dumps({
+            "ticket_id": ticket["ticket_id"],
+            "category": "billing",
+            "reply": evidence,
+            "policy_status": "grounded",
+            "policy_sources": [
+                {
+                    "source": chunk["source"],
+                    "chunk_id": chunk["chunk_id"],
+                    "claim": evidence,
+                    "evidence": evidence,
+                }
+            ],
+        })
     )
+
 
 
 
@@ -236,12 +243,7 @@ class TestAgenticRAG(unittest.TestCase):
                 retrieval_call()
             ),
 
-            make_final_response(
-                POLICY_TICKET,
-                "billing",
-                "Approved refunds normally take "
-                "5-7 business days."
-            )
+            make_grounded_response(POLICY_TICKET)
         ])
 
         with patch.dict(
@@ -330,11 +332,7 @@ class TestAgenticRAG(unittest.TestCase):
                 retrieval_call()
             ),
 
-            make_final_response(
-                REFUND_TICKET,
-                "billing",
-                "Your order is eligible for refund consideration."
-            )
+            make_grounded_response(REFUND_TICKET)
         ])
 
         with patch.dict(
@@ -430,12 +428,7 @@ class TestAgenticRAG(unittest.TestCase):
                 )
             ),
 
-            make_final_response(
-                POLICY_TICKET,
-                "billing",
-                "Approved refunds normally take "
-                "5-7 business days."
-            )
+            make_grounded_response(POLICY_TICKET)
         ])
 
         with patch.dict(
@@ -513,10 +506,17 @@ class TestAgenticRAG(unittest.TestCase):
             "error",
             retrieval_entry["result"]
         )
-
+        
         self.assertEqual(
             result["status"],
-            "completed"
+            "incomplete_workflow"
+        )
+
+        self.assertIsNone(result["reply"])
+
+        self.assertEqual(
+            result["policy_sources"],
+            []
         )
 
 
