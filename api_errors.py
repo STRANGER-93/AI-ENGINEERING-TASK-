@@ -38,6 +38,10 @@ ERROR_DEFINITIONS = {
         500,
         "An unexpected application error occurred."
     ),
+    "RATE_LIMIT_EXCEEDED": (
+    429,
+    "Too many requests. Please try again later."
+),
 }
 
 

@@ -19,7 +19,12 @@ from api_errors import (
     get_agent_error_code,
     get_upstream_error_code,
 )
+import os
+import time
 
+from rate_limiter import SlidingWindowRateLimiter
+
+from request_logging import write_request_log
 
 # ==========================================
 # 1. FASTAPI APPLICATION
@@ -34,7 +39,21 @@ app = FastAPI(
     ),
     version="1.0.0",
 )
+triage_rate_limiter = SlidingWindowRateLimiter(
+    max_requests=int(
+        os.getenv(
+            "TRIAGE_RATE_LIMIT",
+            "10"
+        )
+    ),
 
+    window_seconds=float(
+        os.getenv(
+            "TRIAGE_RATE_WINDOW_SECONDS",
+            "60"
+        )
+    )
+)
 
 # ==========================================
 # 2. CUSTOM VALIDATION ERROR HANDLER
@@ -83,6 +102,19 @@ async def validation_exception_handler(
                 "Invalid value."
             )
         })
+    
+    if (
+    request.method == "POST"
+    and request.url.path == "/triage"
+    ):
+
+        write_request_log(
+            ticket_id=None,
+            result=None,
+            http_status=422,
+            latency_ms=None,
+            error_code="VALIDATION_ERROR"
+        )
 
     return error_response(
         "VALIDATION_ERROR",
@@ -126,6 +158,7 @@ def health_check():
 # 5. TRIAGE ENDPOINT
 # ==========================================
 
+
 @app.post(
     "/triage",
     response_model=TriageResponse,
@@ -133,6 +166,9 @@ def health_check():
     responses={
         422: {
             "description": "Invalid ticket data"
+        },
+        429: {
+            "description": "Local rate limit exceeded"
         },
         502: {
             "description": "Agent or tool failure"
@@ -148,6 +184,125 @@ def health_check():
         },
     }
 )
+def triage(request: TicketRequest):
+
+    start_time = time.perf_counter()
+
+    result = None
+
+    http_status = 500
+
+    error_code = None
+
+
+    def failure(code):
+
+        nonlocal http_status, error_code
+
+        error_code = code
+
+        response = error_response(code)
+
+        http_status = response.status_code
+
+        return response
+
+
+    try:
+
+        # ==================================
+        # 1. RATE LIMITING
+        # ==================================
+
+        retry_after = (
+            triage_rate_limiter.try_acquire()
+        )
+
+        if retry_after is not None:
+
+            response = failure(
+                "RATE_LIMIT_EXCEEDED"
+            )
+
+            response.headers["Retry-After"] = (
+                str(retry_after)
+            )
+
+            return response
+
+        # ==================================
+        # 2. EXECUTE GUARDED AGENT
+        # ==================================
+
+        ticket = request.model_dump()
+
+        result = triage_ticket(ticket)
+
+        # ==================================
+        # 3. HANDLE AGENT FAILURES
+        # ==================================
+
+        if result.get("status") not in {
+            "completed",
+            "escalated",
+        }:
+
+            return failure(
+                get_agent_error_code(result)
+            )
+
+        # ==================================
+        # 4. VALIDATE SUCCESSFUL RESPONSE
+        # ==================================
+
+        response = TriageResponse.model_validate(
+            result
+        )
+
+        http_status = 200
+
+        return response
+
+    # ======================================
+    # 5. HANDLE INFRASTRUCTURE FAILURES
+    # ======================================
+
+    except (httpx.TimeoutException, TimeoutError):
+
+        return failure(
+            "UPSTREAM_TIMEOUT"
+        )
+
+    except errors.APIError as error:
+
+        return failure(
+            get_upstream_error_code(error.code)
+        )
+
+    except Exception:
+
+        return failure(
+            "INTERNAL_ERROR"
+        )
+
+    # ======================================
+    # 6. RECORD EVERY VALID TRIAGE REQUEST
+    # ======================================
+
+    finally:
+
+        latency_ms = (
+            time.perf_counter() - start_time
+        ) * 1000
+
+        write_request_log(
+            ticket_id=request.ticket_id,
+            result=result,
+            http_status=http_status,
+            latency_ms=latency_ms,
+            error_code=error_code
+        )
+
 def triage(request: TicketRequest):
 
     try:

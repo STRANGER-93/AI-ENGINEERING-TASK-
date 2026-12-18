@@ -5,7 +5,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from api import app
-
+from rate_limiter import SlidingWindowRateLimiter
 
 class TestTicketPilotAPI(unittest.TestCase):
 

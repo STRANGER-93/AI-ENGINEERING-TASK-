@@ -30,6 +30,7 @@ cache/*.tmp
 logs/
 *.log
 
+
 # Test artifacts
 .pytest_cache/
 .coverage

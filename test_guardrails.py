@@ -13,7 +13,7 @@ from guardrails import (
     preflight_escalation,
     apply_guardrails,
 )
-
+from rate_limiter import SlidingWindowRateLimiter
 
 class TestGuardrails(unittest.TestCase):
 
@@ -54,6 +54,29 @@ class TestGuardrails(unittest.TestCase):
 
             "tool_history": [],
         }
+        limiter_patch = patch(
+            "api.triage_rate_limiter",
+            SlidingWindowRateLimiter(
+                max_requests=100,
+                window_seconds=60
+            )
+        )
+
+        limiter_patch.start()
+
+        self.addCleanup(
+            limiter_patch.stop
+        )
+
+        log_patch = patch(
+            "api.write_request_log"
+        )
+
+        log_patch.start()
+
+        self.addCleanup(
+            log_patch.stop
+        )
 
     def assert_escalated(self, result, reason):
 

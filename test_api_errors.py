@@ -6,11 +6,24 @@ from unittest.mock import Mock, patch
 from fastapi.testclient import TestClient
 
 from api import app
+from rate_limiter import SlidingWindowRateLimiter
+
 
 
 class TestAPIErrorHandling(unittest.TestCase):
 
     def setUp(self):
+        limiter_patch = patch(
+            "api.triage_rate_limiter",
+            new=SlidingWindowRateLimiter(
+                max_requests=100,
+                window_seconds=60
+            )
+        )
+
+        limiter_patch.start()
+
+        self.addCleanup(limiter_patch.stop)
 
         self.client = TestClient(app)
 
