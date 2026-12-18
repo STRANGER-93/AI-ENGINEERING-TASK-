@@ -35,3 +35,9 @@ logs/
 .pytest_cache/
 .coverage
 
+
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+.vercel/

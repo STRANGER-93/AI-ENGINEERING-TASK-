@@ -1,5 +1,9 @@
 
 import httpx
+import logging
+from pathlib import Path
+from dotenv import load_dotenv
+from fastapi.middleware.cors import CORSMiddleware
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -38,6 +42,32 @@ app = FastAPI(
         "Agentic RAG."
     ),
     version="1.0.0",
+)
+load_dotenv(Path(__file__).with_name(".env"))
+# Keep CLI diagnostics (including raw tool arguments) out of API server logs.
+agent_logger = logging.getLogger("triage_agent")
+agent_logger.propagate = False
+agent_logger.addHandler(logging.NullHandler())
+
+origins = [
+    value.strip().rstrip("/")
+    for value in os.getenv(
+        "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    ).split(",") if value.strip()
+]
+if any("*" in origin for origin in origins):
+    raise ValueError("Configure explicit CORS_ORIGINS")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+    expose_headers=["Retry-After"],
+)
+
+daily_limiter = SlidingWindowRateLimiter(
+    max_requests=int(os.getenv("TRIAGE_DAILY_LIMIT", "100")),
+    window_seconds=86400,
 )
 triage_rate_limiter = SlidingWindowRateLimiter(
     max_requests=int(
@@ -218,6 +248,9 @@ def triage(request: TicketRequest):
             triage_rate_limiter.try_acquire()
         )
 
+        if retry_after is None:
+            retry_after = daily_limiter.try_acquire()
+
         if retry_after is not None:
 
             response = failure(
@@ -301,50 +334,4 @@ def triage(request: TicketRequest):
             http_status=http_status,
             latency_ms=latency_ms,
             error_code=error_code
-        )
-
-def triage(request: TicketRequest):
-
-    try:
-
-        ticket = request.model_dump()
-
-        result = triage_ticket(ticket)
-
-        # Handle failures returned by the agent
-        
-        if result.get("status") not in {
-            "completed",
-            "escalated",
-        }:
-
-            error_code = get_agent_error_code(
-                result
-            )
-
-            return error_response(error_code)
-
-        # Validate and filter successful responses
-        return TriageResponse.model_validate(
-            result
-        )
-
-    except (httpx.TimeoutException, TimeoutError):
-
-        return error_response(
-            "UPSTREAM_TIMEOUT"
-        )
-
-    except errors.APIError as error:
-
-        error_code = get_upstream_error_code(
-            error.code
-        )
-
-        return error_response(error_code)
-
-    except Exception:
-
-        return error_response(
-            "INTERNAL_ERROR"
         )

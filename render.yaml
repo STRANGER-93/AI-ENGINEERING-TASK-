@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: ticketpilot-api
+    runtime: python
+    plan: free
+    autoDeployTrigger: off
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python -m uvicorn api:app --host 0.0.0.0 --port $PORT --workers 1 --no-access-log
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: TRIAGE_RATE_LIMIT
+        value: "3"
+      - key: TRIAGE_RATE_WINDOW_SECONDS
+        value: "60"
+      - key: TRIAGE_DAILY_LIMIT
+        value: "50"

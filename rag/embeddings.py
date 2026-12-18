@@ -6,6 +6,7 @@ import math
 import os
 import time
 
+from threading import Lock
 from functools import lru_cache
 from pathlib import Path
 
@@ -94,7 +95,7 @@ def get_embedding_client():
             "Gemini API key not found in environment or .env"
         )
 
-    return genai.Client(api_key=api_key)
+    return genai.Client(api_key=api_key, http_options={"timeout": 20000})
 
 
 # ==========================================
@@ -254,7 +255,21 @@ def save_cache(
 # POLICY EMBEDDING PIPELINE
 # ==========================================
 
+# Serialize cache population so concurrent cold starts share one set of embeddings.
+_cache_lock = Lock()
+
+
 def embed_policy_chunks(
+    chunks: list[dict] | None = None,
+    cache_path: Path = CACHE_PATH,
+    *,
+    verbose: bool = False
+) -> list[dict]:
+    with _cache_lock:
+        return _embed_policy_chunks(chunks, cache_path, verbose=verbose)
+
+
+def _embed_policy_chunks(
     chunks: list[dict] | None = None,
     cache_path: Path = CACHE_PATH,
     *,
